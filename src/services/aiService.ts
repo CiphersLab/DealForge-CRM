@@ -1,4 +1,5 @@
 import { Lead, Client, Country, ServiceType, Message, Meeting, Package } from '../types/crm';
+import { withBasePath } from '@/lib/base-path';
 
 export interface LeadAIContext {
   lead: Lead;
@@ -66,7 +67,7 @@ class AIServiceProvider {
    */
   private async callBackendAI<T>(endpoint: string, payload: unknown): Promise<T | null> {
     try {
-      const res = await fetch(`/api/ai/${endpoint}`, {
+      const res = await fetch(withBasePath(`/api/ai/${endpoint}`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

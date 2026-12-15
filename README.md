@@ -131,6 +131,18 @@ npm run build
 npm start
 ```
 
+### Deploying under a sub-path
+
+Set `NEXT_PUBLIC_BASE_PATH` (for example `/nexuscrm`) **before** `npm run build`; Next.js inlines the base path into the client bundle. Also point `NEXTAUTH_URL` at the public auth handler and set `APP_URL` to the app's public URL:
+
+```env
+NEXT_PUBLIC_BASE_PATH="/nexuscrm"
+NEXTAUTH_URL="https://example.com/nexuscrm/api/auth"
+APP_URL="https://example.com/nexuscrm"
+```
+
+The reverse proxy must forward the `/nexuscrm` prefix unchanged (do not strip it). Raw client `fetch` calls, auth redirects, and public invoice links use the shared `withBasePath` helper in `src/lib/base-path.ts`.
+
 ### Environment variables
 
 | Variable | Description |

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCRM } from '@/context/CRMContext';
 import { InvoiceDocument } from './InvoiceDocument';
 import { invoicePdfService } from '@/services/invoicePdfService';
+import { withBasePath } from '@/lib/base-path';
 import { effectiveInvoiceSettings } from '@/lib/brand';
 import { Modal } from '@/components/common/Modal';
 import {
@@ -474,7 +475,7 @@ export const InvoiceDetail: React.FC<{ invoiceId: string }> = ({ invoiceId }) =>
               <div className="pt-2 border-t border-slate-100">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Client view link</p>
                 <a
-                  href={`/invoice/${invoice.publicToken}`}
+                  href={withBasePath(`/invoice/${invoice.publicToken}`)}
                   target="_blank"
                   rel="noreferrer"
                   className="text-[11px] font-mono text-indigo-600 hover:underline break-all"

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useCRM } from '@/context/CRMContext';
+import { withBasePath } from '@/lib/base-path';
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -26,7 +27,7 @@ interface ImportResult {
 }
 
 async function downloadFile(url: string, fallbackName: string) {
-  const res = await fetch(url);
+  const res = await fetch(withBasePath(url));
   if (!res.ok) {
     let message = 'Download failed.';
     try {
@@ -97,7 +98,7 @@ export const DataTransferPage: React.FC = () => {
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const res = await fetch(`/api/import/${entity}`, { method: 'POST', body: formData });
+      const res = await fetch(withBasePath(`/api/import/${entity}`), { method: 'POST', body: formData });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || 'Import failed.');
       setResults((prev) => ({ ...prev, [entity]: data as ImportResult }));

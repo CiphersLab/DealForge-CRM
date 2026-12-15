@@ -40,6 +40,7 @@ import type {
   ServiceType,
   User,
 } from '@/types/crm';
+import { withBasePath } from '@/lib/base-path';
 import { hasPermission, type Permission } from '@/lib/permissions';
 import type { CrmSnapshot } from '@/server/snapshot';
 
@@ -298,7 +299,7 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const res = await fetch(path, { ...init, headers, cache: 'no-store' });
+  const res = await fetch(withBasePath(path), { ...init, headers, cache: 'no-store' });
   let data: unknown = null;
   try {
     data = await res.json();
@@ -355,7 +356,7 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
       } catch (error) {
         if (!active) return;
         if (error instanceof RequestError && error.status === 401) {
-          window.location.assign('/login');
+          window.location.assign(withBasePath('/login'));
           return;
         }
         setLoadError(errorMessage(error));

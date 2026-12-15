@@ -2,14 +2,16 @@ import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { BASE_PATH, withBasePath } from '@/lib/base-path';
 import { ALL_ROLES } from '@/lib/permissions';
 import type { Role } from '@/types/crm';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
+  basePath: `${BASE_PATH}/api/auth`,
   session: { strategy: 'jwt' },
   pages: {
-    signIn: '/login',
+    signIn: withBasePath('/login'),
   },
   providers: [
     Credentials({
@@ -40,6 +42,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      const origin = new URL(baseUrl).origin;
+      if (url.startsWith('/')) return `${origin}${withBasePath(url)}`;
+      if (new URL(url).origin === origin) return url;
+      return `${origin}${BASE_PATH || '/'}`;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
