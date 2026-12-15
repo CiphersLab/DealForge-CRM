@@ -219,7 +219,8 @@ export const AddLeadModal: React.FC<{
               >
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} (Base: ${s.basePrice.toLocaleString()})
+                    {s.name}
+                    {s.basePrice !== null && s.basePrice !== undefined ? ` (Base: $${s.basePrice.toLocaleString()})` : ' (On request)'}
                   </option>
                 ))}
               </select>

@@ -14,13 +14,13 @@ export const ServicesSettings: React.FC = () => {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [basePrice, setBasePrice] = useState('5000');
+  const [basePrice, setBasePrice] = useState('');
 
   const handleOpenAdd = () => {
     setEditingService(null);
     setName('');
     setDescription('');
-    setBasePrice('5000');
+    setBasePrice('');
     setModalOpen(true);
   };
 
@@ -28,7 +28,7 @@ export const ServicesSettings: React.FC = () => {
     setEditingService(s);
     setName(s.name);
     setDescription(s.description);
-    setBasePrice(String(s.basePrice));
+    setBasePrice(s.basePrice === null || s.basePrice === undefined ? '' : String(s.basePrice));
     setModalOpen(true);
   };
 
@@ -38,7 +38,7 @@ export const ServicesSettings: React.FC = () => {
       id: editingService ? editingService.id : undefined,
       name,
       description,
-      basePrice: Number(basePrice) || 5000,
+      basePrice: basePrice.trim() === '' || !Number.isFinite(Number(basePrice)) ? null : Number(basePrice),
     });
     setModalOpen(false);
   };
@@ -83,7 +83,9 @@ export const ServicesSettings: React.FC = () => {
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Base Investment</span>
                 <span className="text-sm font-extrabold text-slate-900">
-                  ${srv.basePrice.toLocaleString()} USD
+                  {srv.basePrice === null || srv.basePrice === undefined
+                    ? 'On request'
+                    : `$${srv.basePrice.toLocaleString()} USD`}
                 </span>
               </div>
 
@@ -103,7 +105,7 @@ export const ServicesSettings: React.FC = () => {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editingService ? `Edit Service: ${editingService.name}` : 'Create New Service Offering'}
-        subtitle="Specify service code, description, and base estimate for proposals"
+        subtitle="Specify service details and an optional base estimate for proposals"
         maxWidth="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -119,14 +121,17 @@ export const ServicesSettings: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Base Price ($)</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">Base Price ($) — optional</label>
             <input
               type="number"
-              required
+              min="0"
+              step="0.01"
               value={basePrice}
               onChange={(e) => setBasePrice(e.target.value)}
+              placeholder="Leave blank if pricing is on request"
               className="w-full text-xs rounded-xl border border-slate-200 px-3 py-2 text-slate-900 font-bold"
             />
+            <p className="text-[10px] text-slate-400 mt-1">Optional — leave blank to show “On request” instead of a fixed base price.</p>
           </div>
 
           <div>

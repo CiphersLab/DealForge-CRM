@@ -30,6 +30,7 @@ import {
   Building2,
   Code2,
   ArrowUpDown,
+  BookOpen,
 } from 'lucide-react';
 
 interface NavSection {
@@ -91,6 +92,7 @@ export const Sidebar: React.FC<{
               count: can('followups:view') || can('leads:view_all') ? newLeadsCount : undefined,
             },
             { id: 'data-transfer', label: 'Import / Export', icon: ArrowUpDown },
+            { id: 'knowledge-base', label: 'Knowledge Base', icon: BookOpen },
           ]
         : []),
       ...(can('followups:view')
@@ -199,7 +201,8 @@ export const Sidebar: React.FC<{
                   currentView === item.id ||
                   (item.id === 'leads' && currentView === 'lead-detail') ||
                   (item.id === 'billing-plans' && currentView === 'billing-plan-detail') ||
-                  (item.id === 'billing-invoices' && currentView === 'billing-invoice-detail');
+                  (item.id === 'billing-invoices' && currentView === 'billing-invoice-detail') ||
+                  (item.id === 'knowledge-base' && currentView === 'knowledge-base-article');
 
                 return (
                   <button

@@ -214,7 +214,14 @@ export async function saveService(
     if (typeof data.name === 'string') update.name = data.name;
     if (typeof data.code === 'string') update.code = data.code;
     if (typeof data.description === 'string') update.description = data.description;
-    if (data.basePrice !== undefined) update.basePrice = numberOr(data.basePrice, existing.basePrice);
+    if (data.basePrice !== undefined) {
+      if (data.basePrice === null || data.basePrice === '') {
+        update.basePrice = null;
+      } else {
+        const parsed = typeof data.basePrice === 'number' ? data.basePrice : Number(data.basePrice);
+        update.basePrice = Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+      }
+    }
     if (data.active !== undefined) update.active = Boolean(data.active);
     if (typeof update.code === 'string' && update.code !== existing.code) {
       const dup = await prisma.serviceType.findUnique({ where: { code: update.code } });
@@ -235,7 +242,10 @@ export async function saveService(
         name: typeof data.name === 'string' && data.name ? data.name : 'New Service',
         code: deriveCode(data.code ?? data.name, 'SERVICE'),
         description: typeof data.description === 'string' ? data.description : '',
-        basePrice: numberOr(data.basePrice, 5000),
+        basePrice:
+          data.basePrice === undefined || data.basePrice === null || data.basePrice === ''
+            ? null
+            : Math.max(0, numberOr(data.basePrice, 0)),
         active: true,
       },
     });

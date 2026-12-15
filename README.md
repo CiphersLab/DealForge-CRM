@@ -39,6 +39,17 @@ Enterprise-style CRM built with **Next.js (App Router)**, **Prisma**, **MongoDB 
   - Row-level validation with a summary (created/updated/failed) and per-row error messages. Maximum 8MB / 2000 rows per file.
 - Downloadable **sample Excel and CSV templates** are available from the Import/Export page. Excel templates include an “Instructions” sheet with the current brands, stages, sources, developers, salespeople and countries. Static reference copies also live in `public/templates/`.
 
+
+### In-app Knowledge Base & contextual help
+- A dedicated **Knowledge Base** (`/knowledge-base`) is available to every signed-in role from the sidebar.
+- It contains **23 role-aware tutorials** covering Getting Started, Sales & Pipeline, Billing & Finance, Data & Automation, and Settings.
+- Each tutorial has:
+  - **How it works** explainer sections describing the actual behavior and underlying rules.
+  - A **step-by-step tutorial** with checkable steps and saved progress in the browser.
+  - Tips/good-to-know notes and related tutorials.
+- Every feature page shows a compact **“How this works”** strip at the top (with an expandable quick explanation and an “Open step-by-step tutorial” link). The mapping lives in `src/data/knowledge-base.ts` (`FEATURE_HELP_MAP`).
+- Search and category filters on the Knowledge Base home make it easy to find guides such as “Invoices, Payments & Client Tracking”, “Dynamic Lead Stages”, “Channels & Sources Catalog”, “Import & Export”, and “Roles, Permissions & Team Management”.
+
 ### Roles & permissions (RBAC)
 Permissions are enforced **server-side** in every API/service and **reflected in the UI** (sidebar, actions, routes) via a central capability map (`src/lib/permissions.ts`). Roles are re-read from MongoDB on each request, so role changes and deactivations take effect immediately.
 
@@ -204,17 +215,20 @@ src/
     invoice/[token]/       # Public read-only invoice view
     login/                 # Credentials login page
     data/                  # Import & Export page
+    knowledge-base/        # Knowledge Base home + tutorial article pages
     api/                   # Route handlers (auth, bootstrap, leads, billing, invoices, brands, developers, import/export, cron, AI, ...)
   auth.ts                  # NextAuth configuration (Credentials + JWT)
   instrumentation.ts       # node-cron scheduler bootstrap
   components/
     billing/               # Billing overview, plans, plan detail, invoices, invoice detail, settings, PDF-facing UI
     data/                  # CSV/Excel import/export UI
+    knowledge/             # Knowledge Base UI + contextual "How this works" help bar
     layout/...             # Permission-aware Sidebar, Header, AppShell, NotificationDrawer, Breadcrumbs
     settings/...           # Users, stages, channels/sources, brands, developers, countries, AI, invoice, audit, general
     ...
   context/CRMContext.tsx   # API-backed client data layer, permissions helper `can()`, billing methods
   data/seed-data.ts        # Demo data: users, brands, developers, dynamic stages, channels/sources, CRM records
+  data/knowledge-base.ts   # 23 how-it-works + step-by-step tutorial articles and feature help map
   lib/
     permissions.ts         # Role → permission matrix (shared client/server)
     stage-keys.ts          # Shared automation role definitions

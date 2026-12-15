@@ -266,7 +266,7 @@ model ServiceType {
   name        String
   code        String  @unique
   description String
-  basePrice   Float
+  basePrice   Float?
   active      Boolean @default(true)
   leads       Lead[]
 }
@@ -315,68 +315,68 @@ model Developer {
 }
 
 model ChannelSource {
-  id           String         @id @map("_id")
-  name         String
-  code         String         @unique
-  icon         String         @default("Globe")
-  color        String         @default("bg-indigo-500")
-  active       Boolean        @default(true)
-  order        Int            @default(0)
-  canBeChannel Boolean        @default(false)
-  brandId      String?
-  brand        Brand?         @relation(fields: [brandId], references: [id])
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  leads        Lead[]
-  clients      Client[]
+  id            String         @id @map("_id")
+  name          String
+  code          String         @unique
+  icon          String         @default("Globe")
+  color         String         @default("bg-indigo-500")
+  active        Boolean        @default(true)
+  order         Int            @default(0)
+  canBeChannel  Boolean        @default(false)
+  brandId       String?
+  brand         Brand?         @relation(fields: [brandId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  leads         Lead[]
+  clients       Client[]
   conversations Conversation[]
-  messages     Message[]
-  followUps    FollowUp[]
+  messages      Message[]
+  followUps     FollowUp[]
 }
 
 model LeadStatus {
-  id          String  @id @map("_id")
-  name        String
-  code        String  @unique
-  description String  @default("")
-  color       String
-  stageOrder  Int
-  isClosed    Boolean @default(false)
-  isWon       Boolean @default(false)
-  isLost      Boolean @default(false)
-  active      Boolean @default(true)
-  isDefault   Boolean @default(false)
+  id           String  @id @map("_id")
+  name         String
+  code         String  @unique
+  description  String  @default("")
+  color        String
+  stageOrder   Int
+  isClosed     Boolean @default(false)
+  isWon        Boolean @default(false)
+  isLost       Boolean @default(false)
+  active       Boolean @default(true)
+  isDefault    Boolean @default(false)
   showInKanban Boolean @default(true)
-  systemKey   String?
-  leads       Lead[]
+  systemKey    String?
+  leads        Lead[]
 
   @@index([systemKey])
 }
 
 model Client {
-  id                String        @id @map("_id")
+  id                String         @id @map("_id")
   name              String
   companyName       String
   countryId         String
-  country           Country       @relation(fields: [countryId], references: [id])
+  country           Country        @relation(fields: [countryId], references: [id])
   city              String
   timezone          String
   email             String
   phone             String
   whatsapp          String
   preferredLanguage String
-  notes             String        @default("")
+  notes             String         @default("")
   billingEmail      String?
   billingAddress    String?
   taxId             String?
   brandId           String?
-  brand             Brand?        @relation(fields: [brandId], references: [id])
+  brand             Brand?         @relation(fields: [brandId], references: [id])
   developerId       String?
-  developer         Developer?    @relation(fields: [developerId], references: [id])
+  developer         Developer?     @relation(fields: [developerId], references: [id])
   sourceId          String?
   source            ChannelSource? @relation(fields: [sourceId], references: [id])
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
   leads             Lead[]
   proposals         Proposal[]
   billingPlans      BillingPlan[]
@@ -389,30 +389,30 @@ model Client {
 }
 
 model Lead {
-  id            String       @id @map("_id")
-  leadNumber    String       @unique
+  id            String        @id @map("_id")
+  leadNumber    String        @unique
   title         String
   clientId      String
-  client        Client       @relation(fields: [clientId], references: [id])
+  client        Client        @relation(fields: [clientId], references: [id])
   brandId       String?
-  brand         Brand?       @relation(fields: [brandId], references: [id])
+  brand         Brand?        @relation(fields: [brandId], references: [id])
   serviceId     String
-  service       ServiceType  @relation(fields: [serviceId], references: [id])
+  service       ServiceType   @relation(fields: [serviceId], references: [id])
   sourceId      String
   source        ChannelSource @relation(fields: [sourceId], references: [id])
   assignedToId  String
-  assignedTo    User         @relation("LeadAssignee", fields: [assignedToId], references: [id])
+  assignedTo    User          @relation("LeadAssignee", fields: [assignedToId], references: [id])
   statusId      String
-  status        LeadStatus   @relation(fields: [statusId], references: [id])
-  priority      LeadPriority @default(MEDIUM)
-  expectedValue Float        @default(0)
-  currency      String       @default("USD")
-  description   String       @default("")
-  notes         String       @default("")
+  status        LeadStatus    @relation(fields: [statusId], references: [id])
+  priority      LeadPriority  @default(MEDIUM)
+  expectedValue Float         @default(0)
+  currency      String        @default("USD")
+  description   String        @default("")
+  notes         String        @default("")
   leadHitAt     DateTime
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  archived      Boolean      @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  archived      Boolean       @default(false)
 
   assignments   LeadAssignment[]
   conversations Conversation[]
@@ -449,7 +449,7 @@ model LeadAssignment {
 }
 
 model Conversation {
-  id          String    @id @map("_id")
+  id          String        @id @map("_id")
   leadId      String
   lead        Lead          @relation(fields: [leadId], references: [id])
   channelId   String

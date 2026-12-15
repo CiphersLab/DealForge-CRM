@@ -9,6 +9,7 @@ import { GlobalSearchModal } from '@/components/layout/GlobalSearchModal';
 import { NotificationDrawer } from '@/components/layout/NotificationDrawer';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { AddLeadModal } from '@/components/leads/AddLeadModal';
+import { FeatureHelpBar } from '@/components/knowledge/FeatureHelpBar';
 import type { User } from '@/types/crm';
 
 export function AppShell({ initialUser, children }: { initialUser: User; children: React.ReactNode }) {
@@ -96,6 +97,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         {/* Dynamic Main Viewport */}
         <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto animate-in fade-in duration-150">
           <Breadcrumbs />
+          <FeatureHelpBar />
           {children}
         </main>
       </div>

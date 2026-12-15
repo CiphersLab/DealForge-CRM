@@ -29,7 +29,7 @@ export interface ServiceType {
   name: string;
   code: string;
   description: string;
-  basePrice: number;
+  basePrice?: number | null;
   active: boolean;
 }
 
