@@ -40,8 +40,6 @@ export const Header: React.FC<{
     },
     leads: { title: can('leads:view_all') ? 'Leads Directory' : 'My Leads', category: 'Pipeline' },
     'data-transfer': { title: 'Import & Export', category: 'Data' },
-    'knowledge-base': { title: 'Knowledge Base', category: 'Help' },
-    'knowledge-base-article': { title: 'Tutorial', category: 'Knowledge Base' },
     'lead-detail': { title: 'Lead Workspace', category: 'Leads' },
     pipeline: { title: 'Sales Pipeline', category: 'Pipeline' },
     'follow-ups': { title: 'Follow-ups', category: 'Activities' },

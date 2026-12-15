@@ -232,8 +232,6 @@ const VIEW_PATHS: Record<string, string> = {
   dashboard: '/dashboard',
   leads: '/leads',
   'data-transfer': '/data',
-  'knowledge-base': '/knowledge-base',
-  'knowledge-base-article': '/knowledge-base',
   pipeline: '/pipeline',
   'follow-ups': '/follow-ups',
   conversations: '/conversations',
@@ -261,8 +259,6 @@ const VIEW_PATHS: Record<string, string> = {
 };
 
 function viewFromPath(pathname: string): string {
-  if (pathname.startsWith('/knowledge-base/')) return 'knowledge-base-article';
-  if (pathname.startsWith('/knowledge-base')) return 'knowledge-base';
   if (pathname.startsWith('/data')) return 'data-transfer';
   if (pathname === '/leads' || pathname === '/leads/') return 'leads';
   if (pathname.startsWith('/leads/')) return 'lead-detail';

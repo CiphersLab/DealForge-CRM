@@ -33,16 +33,6 @@ export const Breadcrumbs: React.FC<{
         });
         break;
 
-      case 'knowledge-base':
-        items.push({ label: 'Help', active: false });
-        items.push({ label: 'Knowledge Base', active: true });
-        break;
-
-      case 'knowledge-base-article':
-        items.push({ label: 'Knowledge Base', view: 'knowledge-base', onClick: () => setCurrentView('knowledge-base') });
-        items.push({ label: 'Tutorial', active: true });
-        break;
-
       case 'data-transfer':
         items.push({ label: 'Data', view: 'dashboard', onClick: () => setCurrentView('dashboard') });
         items.push({ label: 'Import & Export', active: true });
