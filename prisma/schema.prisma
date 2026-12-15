@@ -1,0 +1,854 @@
+// NexusCRM Prisma schema (MongoDB)
+//
+// IDs are stored as strings (mapped to MongoDB `_id`) so the demo seed data and
+// stable slugs such as `stat-new` or `user-admin` can be preserved as-is.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  SALES
+  FINANCE
+  VIEWER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Tone {
+  Professional
+  Polite
+  Direct
+  Formal
+  Friendly
+}
+
+enum Formality {
+  High
+  Medium
+  Standard
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum SenderType {
+  CLIENT
+  SALES
+  AI
+}
+
+enum FollowUpStatus {
+  SCHEDULED
+  DUE
+  COMPLETED
+  OVERDUE
+  CANCELLED
+}
+
+enum ActivityType {
+  STATUS_CHANGE
+  ASSIGNMENT
+  MESSAGE
+  NOTE
+  FOLLOWUP_SCHEDULED
+  FOLLOWUP_COMPLETED
+  MEETING_UPLOAD
+  PROPOSAL_CREATED
+  CREATED
+}
+
+enum MeetingStatus {
+  UPLOADING
+  PROCESSING
+  TRANSCRIBING
+  ANALYZING
+  COMPLETED
+  FAILED
+}
+
+enum PackageTier {
+  BASIC
+  PROFESSIONAL
+  ENTERPRISE
+  CUSTOM
+}
+
+enum ProposalStatus {
+  DRAFT
+  GENERATED
+  SENT
+  VIEWED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum NotificationType {
+  FOLLOW_UP_REMINDER
+  NEW_LEAD
+  LEAD_REASSIGNED
+  OVERDUE_FOLLOW_UP
+  PROPOSAL_READY
+  MEETING_PROCESSING_COMPLETE
+  FOLLOWUP_DUE
+  LEAD_STATUS_CHANGED
+  PROPOSAL_STATUS_CHANGED
+  CLIENT_MESSAGE
+  BILLING_PLAN_ACTIVATED
+  BILLING_PLAN_PAUSED
+  BILLING_PLAN_CANCELLED
+  BILLING_PLAN_COMPLETED
+  INVOICE_CREATED
+  INVOICE_ISSUED
+  INVOICE_DUE_SOON
+  INVOICE_DUE_TODAY
+  INVOICE_OVERDUE
+  PAYMENT_RECEIVED
+  MILESTONE_COMPLETED
+  MILESTONE_APPROVED
+  MILESTONE_OVERDUE
+  USER_WELCOME
+  USER_ROLE_CHANGED
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
+enum AuditEntityType {
+  LEAD
+  USER
+  PROPOSAL
+  PACKAGE
+  SETTING
+  STATUS
+  BILLING_PLAN
+  INVOICE
+  PAYMENT
+  MILESTONE
+}
+
+enum AiProvider {
+  gemini
+  custom
+}
+
+enum BillingType {
+  RECURRING
+  INSTALLMENTS
+  MILESTONE
+  HYBRID
+}
+
+enum BillingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum BillingInterval {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  ONE_TIME
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  APPROVED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SCHEDULED
+  SENT
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CASH
+  CARD
+  OTHER
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+type MessageAttachment {
+  id       String
+  filename String
+  fileSize String
+  fileType String
+  url      String
+}
+
+type InvoiceLineItem {
+  description String
+  quantity    Float
+  unitPrice   Float
+  amount      Float
+}
+
+model User {
+  id                   String     @id @map("_id")
+  name                 String
+  email                String     @unique
+  passwordHash         String?
+  phone                String     @default("")
+  role                 Role       @default(SALES)
+  status               UserStatus @default(ACTIVE)
+  timezone             String     @default("UTC")
+  avatar               String?
+  targetMonthlyRevenue Float?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  assignedLeads       Lead[]           @relation("LeadAssignee")
+  assignmentsFrom     LeadAssignment[] @relation("AssignmentFrom")
+  assignmentsTo       LeadAssignment[] @relation("AssignmentTo")
+  assignmentsBy       LeadAssignment[] @relation("AssignmentBy")
+  followUpsAssigned   FollowUp[]       @relation("FollowUpAssignee")
+  followUpsCreated    FollowUp[]       @relation("FollowUpCreator")
+  activities          LeadActivity[]   @relation("ActivityUser")
+  meetings            Meeting[]        @relation("MeetingUser")
+  proposals           Proposal[]       @relation("ProposalCreator")
+  notifications       Notification[]   @relation("NotificationUser")
+  auditLogs           AuditLog[]       @relation("AuditUser")
+  billingPlansOwned   BillingPlan[]    @relation("BillingPlanOwner")
+  billingPlansCreated BillingPlan[]    @relation("BillingPlanCreator")
+  invoicesCreated     Invoice[]        @relation("InvoiceCreator")
+  paymentsRecorded    Payment[]        @relation("PaymentRecorder")
+}
+
+model Country {
+  id                      String    @id @map("_id")
+  name                    String
+  code                    String    @unique
+  flag                    String
+  preferredLanguage       String
+  tone                    Tone
+  formality               Formality
+  communicationGuidelines String
+  clients                 Client[]
+}
+
+model ServiceType {
+  id          String  @id @map("_id")
+  name        String
+  code        String  @unique
+  description String
+  basePrice   Float
+  active      Boolean @default(true)
+  leads       Lead[]
+}
+
+model Brand {
+  id             String          @id @map("_id")
+  name           String
+  code           String          @unique
+  logoUrl        String?
+  color          String          @default("bg-indigo-600")
+  active         Boolean         @default(true)
+  isDefault      Boolean         @default(false)
+  order          Int             @default(0)
+  companyName    String          @default("")
+  companyAddress String          @default("")
+  companyEmail   String          @default("")
+  companyPhone   String          @default("")
+  taxId          String          @default("")
+  bankDetails    String          @default("")
+  invoicePrefix  String          @default("INV")
+  footerNote     String          @default("")
+  currency       String          @default("")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  channelSources ChannelSource[]
+  clients        Client[]
+  leads          Lead[]
+  proposals      Proposal[]
+  billingPlans   BillingPlan[]
+  invoices       Invoice[]
+}
+
+model Developer {
+  id        String   @id @map("_id")
+  name      String
+  email     String   @unique
+  phone     String   @default("")
+  avatarUrl String?
+  color     String   @default("bg-emerald-600")
+  skills    String[] @default([])
+  active    Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  clients   Client[]
+}
+
+model ChannelSource {
+  id           String         @id @map("_id")
+  name         String
+  code         String         @unique
+  icon         String         @default("Globe")
+  color        String         @default("bg-indigo-500")
+  active       Boolean        @default(true)
+  order        Int            @default(0)
+  canBeChannel Boolean        @default(false)
+  brandId      String?
+  brand        Brand?         @relation(fields: [brandId], references: [id])
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  leads        Lead[]
+  clients      Client[]
+  conversations Conversation[]
+  messages     Message[]
+  followUps    FollowUp[]
+}
+
+model LeadStatus {
+  id          String  @id @map("_id")
+  name        String
+  code        String  @unique
+  description String  @default("")
+  color       String
+  stageOrder  Int
+  isClosed    Boolean @default(false)
+  isWon       Boolean @default(false)
+  isLost      Boolean @default(false)
+  active      Boolean @default(true)
+  isDefault   Boolean @default(false)
+  showInKanban Boolean @default(true)
+  systemKey   String?
+  leads       Lead[]
+
+  @@index([systemKey])
+}
+
+model Client {
+  id                String        @id @map("_id")
+  name              String
+  companyName       String
+  countryId         String
+  country           Country       @relation(fields: [countryId], references: [id])
+  city              String
+  timezone          String
+  email             String
+  phone             String
+  whatsapp          String
+  preferredLanguage String
+  notes             String        @default("")
+  billingEmail      String?
+  billingAddress    String?
+  taxId             String?
+  brandId           String?
+  brand             Brand?        @relation(fields: [brandId], references: [id])
+  developerId       String?
+  developer         Developer?    @relation(fields: [developerId], references: [id])
+  sourceId          String?
+  source            ChannelSource? @relation(fields: [sourceId], references: [id])
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  leads             Lead[]
+  proposals         Proposal[]
+  billingPlans      BillingPlan[]
+  invoices          Invoice[]
+  payments          Payment[]
+
+  @@index([countryId])
+  @@index([brandId])
+  @@index([developerId])
+}
+
+model Lead {
+  id            String       @id @map("_id")
+  leadNumber    String       @unique
+  title         String
+  clientId      String
+  client        Client       @relation(fields: [clientId], references: [id])
+  brandId       String?
+  brand         Brand?       @relation(fields: [brandId], references: [id])
+  serviceId     String
+  service       ServiceType  @relation(fields: [serviceId], references: [id])
+  sourceId      String
+  source        ChannelSource @relation(fields: [sourceId], references: [id])
+  assignedToId  String
+  assignedTo    User         @relation("LeadAssignee", fields: [assignedToId], references: [id])
+  statusId      String
+  status        LeadStatus   @relation(fields: [statusId], references: [id])
+  priority      LeadPriority @default(MEDIUM)
+  expectedValue Float        @default(0)
+  currency      String       @default("USD")
+  description   String       @default("")
+  notes         String       @default("")
+  leadHitAt     DateTime
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  archived      Boolean      @default(false)
+
+  assignments   LeadAssignment[]
+  conversations Conversation[]
+  messages      Message[]
+  followUps     FollowUp[]
+  activities    LeadActivity[]
+  meetings      Meeting[]
+  proposals     Proposal[]
+  notifications Notification[]
+  billingPlans  BillingPlan[]
+  invoices      Invoice[]
+
+  @@index([assignedToId, archived])
+  @@index([statusId])
+  @@index([clientId])
+  @@index([brandId])
+  @@index([archived])
+}
+
+model LeadAssignment {
+  id             String   @id @map("_id")
+  leadId         String
+  lead           Lead     @relation(fields: [leadId], references: [id])
+  assignedFromId String?
+  assignedFrom   User?    @relation("AssignmentFrom", fields: [assignedFromId], references: [id])
+  assignedToId   String
+  assignedTo     User     @relation("AssignmentTo", fields: [assignedToId], references: [id])
+  assignedById   String
+  assignedBy     User     @relation("AssignmentBy", fields: [assignedById], references: [id])
+  assignedAt     DateTime @default(now())
+  reason         String   @default("")
+
+  @@index([leadId])
+}
+
+model Conversation {
+  id          String    @id @map("_id")
+  leadId      String
+  lead        Lead          @relation(fields: [leadId], references: [id])
+  channelId   String
+  channel     ChannelSource @relation(fields: [channelId], references: [id])
+  startedAt   DateTime      @default(now())
+  endedAt     DateTime?
+  unreadCount Int?
+  messages    Message[]
+
+  @@index([leadId])
+  @@index([channelId])
+}
+
+model Message {
+  id             String              @id @map("_id")
+  conversationId String
+  conversation   Conversation        @relation(fields: [conversationId], references: [id])
+  leadId         String
+  lead           Lead                @relation(fields: [leadId], references: [id])
+  senderType     SenderType
+  senderId       String
+  message        String
+  messageAt      DateTime            @default(now())
+  attachments    MessageAttachment[]
+  aiGenerated    Boolean             @default(false)
+  channelId      String
+  channel        ChannelSource       @relation(fields: [channelId], references: [id])
+  suggestedTone  String?
+
+  @@index([leadId, messageAt])
+  @@index([conversationId])
+  @@index([channelId])
+}
+
+model FollowUp {
+  id             String         @id @map("_id")
+  leadId         String
+  lead           Lead           @relation(fields: [leadId], references: [id])
+  assignedToId   String
+  assignedTo     User           @relation("FollowUpAssignee", fields: [assignedToId], references: [id])
+  scheduledAt    DateTime
+  completedAt    DateTime?
+  channelId      String
+  channel        ChannelSource  @relation(fields: [channelId], references: [id])
+  status         FollowUpStatus @default(SCHEDULED)
+  notes          String         @default("")
+  reminderAt     DateTime?
+  message        String?
+  reminderSentAt DateTime?
+  createdById    String
+  createdBy      User           @relation("FollowUpCreator", fields: [createdById], references: [id])
+  createdAt      DateTime       @default(now())
+
+  @@index([leadId])
+  @@index([assignedToId, status])
+  @@index([scheduledAt])
+  @@index([channelId])
+}
+
+model LeadActivity {
+  id           String       @id @map("_id")
+  leadId       String
+  lead         Lead         @relation(fields: [leadId], references: [id])
+  userId       String
+  user         User         @relation("ActivityUser", fields: [userId], references: [id])
+  activityType ActivityType
+  description  String
+  oldValue     String?
+  newValue     String?
+  createdAt    DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+}
+
+model Meeting {
+  id                String        @id @map("_id")
+  leadId            String
+  lead              Lead          @relation(fields: [leadId], references: [id])
+  userId            String
+  user              User          @relation("MeetingUser", fields: [userId], references: [id])
+  meetingDate       DateTime
+  title             String
+  durationMinutes   Int           @default(0)
+  audioFileName     String?
+  audioFileSize     String?
+  audioUrl          String?
+  transcriptText    String?
+  processingStatus  MeetingStatus @default(UPLOADING)
+  summary           String?
+  requirements      String[]      @default([])
+  servicesRequested String[]      @default([])
+  budget            String?
+  timeline          String?
+  concerns          String[]      @default([])
+  objections        String[]      @default([])
+  decisions         String[]      @default([])
+  actionItems       String[]      @default([])
+  nextSteps         String[]      @default([])
+  createdAt         DateTime      @default(now())
+
+  @@index([leadId, meetingDate])
+}
+
+model Package {
+  id           String        @id @map("_id")
+  name         String
+  tier         PackageTier   @default(CUSTOM)
+  description  String        @default("")
+  features     String[]      @default([])
+  price        Float         @default(0)
+  currency     String        @default("USD")
+  deliveryDays Int           @default(30)
+  terms        String        @default("")
+  active       Boolean       @default(true)
+  badge        String?
+  imageUrl     String?
+  proposals    Proposal[]
+  billingPlans BillingPlan[]
+}
+
+model ProposalTemplate {
+  id              String     @id @map("_id")
+  name            String
+  description     String     @default("")
+  defaultSections String[]   @default([])
+  active          Boolean    @default(true)
+  proposals       Proposal[]
+}
+
+model Proposal {
+  id              String            @id @map("_id")
+  proposalNumber  String            @unique
+  leadId          String
+  lead            Lead              @relation(fields: [leadId], references: [id])
+  clientId        String
+  client          Client            @relation(fields: [clientId], references: [id])
+  brandId         String?
+  brand           Brand?            @relation(fields: [brandId], references: [id])
+  createdById     String
+  createdBy       User              @relation("ProposalCreator", fields: [createdById], references: [id])
+  templateId      String?
+  template        ProposalTemplate? @relation(fields: [templateId], references: [id])
+  title           String
+  projectOverview String            @default("")
+  requirements    String[]          @default([])
+  scope           String[]          @default([])
+  deliverables    String[]          @default([])
+  packageId       String?
+  package         Package?          @relation(fields: [packageId], references: [id])
+  packageName     String?
+  subtotal        Float             @default(0)
+  discount        Float             @default(0)
+  tax             Float             @default(0)
+  total           Float             @default(0)
+  currency        String            @default("USD")
+  status          ProposalStatus    @default(DRAFT)
+  validUntil      DateTime
+  terms           String            @default("")
+  pdfGenerated    Boolean?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  billingPlans    BillingPlan[]
+  invoices        Invoice[]
+
+  @@index([leadId])
+  @@index([clientId])
+  @@index([createdById])
+  @@index([brandId])
+}
+
+model Notification {
+  id            String             @id @map("_id")
+  userId        String
+  user          User               @relation("NotificationUser", fields: [userId], references: [id])
+  type          NotificationType
+  title         String
+  message       String
+  relatedLeadId String?
+  relatedLead   Lead?              @relation(fields: [relatedLeadId], references: [id])
+  entityType    String?
+  entityId      String?
+  actionUrl     String?
+  status        NotificationStatus @default(UNREAD)
+  createdAt     DateTime           @default(now())
+
+  @@index([userId, status])
+  @@index([relatedLeadId])
+}
+
+model AuditLog {
+  id         String          @id @map("_id")
+  userId     String
+  user       User            @relation("AuditUser", fields: [userId], references: [id])
+  userName   String
+  action     String
+  entityType AuditEntityType
+  entityId   String
+  oldValue   String?
+  newValue   String?
+  timestamp  DateTime        @default(now())
+
+  @@index([timestamp])
+  @@index([entityType, entityId])
+}
+
+model AiSettings {
+  id                  String     @id @default("default") @map("_id")
+  provider            AiProvider @default(gemini)
+  model               String     @default("gemini-3.8-flash")
+  temperature         Float      @default(0.7)
+  maxTokens           Int        @default(2048)
+  enableReplies       Boolean    @default(true)
+  enableSummaries     Boolean    @default(true)
+  enableTranscription Boolean    @default(true)
+  enableProposals     Boolean    @default(true)
+  enableFollowUps     Boolean    @default(true)
+}
+
+model Counter {
+  id  String @id @map("_id")
+  seq Int    @default(0)
+}
+
+model BillingPlan {
+  id                 String          @id @map("_id")
+  name               String
+  type               BillingType     @default(RECURRING)
+  status             BillingStatus   @default(DRAFT)
+  clientId           String
+  client             Client          @relation(fields: [clientId], references: [id])
+  leadId             String?
+  lead               Lead?           @relation(fields: [leadId], references: [id])
+  brandId            String?
+  brand              Brand?          @relation(fields: [brandId], references: [id])
+  proposalId         String?
+  proposal           Proposal?       @relation(fields: [proposalId], references: [id])
+  packageId          String?
+  package            Package?        @relation(fields: [packageId], references: [id])
+  currency           String          @default("USD")
+  totalValue         Float           @default(0)
+  interval           BillingInterval @default(MONTHLY)
+  startDate          DateTime
+  endDate            DateTime?
+  billingDay         Int?
+  autoRenew          Boolean         @default(true)
+  gracePeriodDays    Int             @default(3)
+  nextInvoiceAt      DateTime?
+  reminderDaysBefore Int[]           @default([7, 3, 1])
+  notes              String          @default("")
+  ownerId            String
+  owner              User            @relation("BillingPlanOwner", fields: [ownerId], references: [id])
+  createdById        String
+  createdBy          User            @relation("BillingPlanCreator", fields: [createdById], references: [id])
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  milestones         Milestone[]
+  invoices           Invoice[]
+
+  @@index([clientId])
+  @@index([status])
+  @@index([nextInvoiceAt])
+  @@index([leadId])
+  @@index([brandId])
+}
+
+model Milestone {
+  id                String          @id @map("_id")
+  planId            String
+  plan              BillingPlan     @relation(fields: [planId], references: [id])
+  title             String
+  description       String          @default("")
+  amount            Float           @default(0)
+  percentage        Float?
+  dueDate           DateTime
+  order             Int             @default(0)
+  status            MilestoneStatus @default(PENDING)
+  completedAt       DateTime?
+  approvedAt        DateTime?
+  overdueNotifiedAt DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  invoices          Invoice[]
+
+  @@index([planId, order])
+  @@index([status, dueDate])
+}
+
+model Invoice {
+  id            String            @id @map("_id")
+  invoiceNumber String            @unique
+  clientId      String
+  client        Client            @relation(fields: [clientId], references: [id])
+  brandId       String?
+  brand         Brand?            @relation(fields: [brandId], references: [id])
+  leadId        String?
+  lead          Lead?             @relation(fields: [leadId], references: [id])
+  proposalId    String?
+  proposal      Proposal?         @relation(fields: [proposalId], references: [id])
+  planId        String?
+  plan          BillingPlan?      @relation(fields: [planId], references: [id])
+  milestoneId   String?
+  milestone     Milestone?        @relation(fields: [milestoneId], references: [id])
+  title         String            @default("")
+  description   String            @default("")
+  items         InvoiceLineItem[]
+  subtotal      Float             @default(0)
+  discount      Float             @default(0)
+  tax           Float             @default(0)
+  taxRate       Float             @default(0)
+  total         Float             @default(0)
+  amountPaid    Float             @default(0)
+  currency      String            @default("USD")
+  status        InvoiceStatus     @default(DRAFT)
+  issueDate     DateTime
+  dueDate       DateTime
+  sentAt        DateTime?
+  viewedAt      DateTime?
+  paidAt        DateTime?
+  voidedAt      DateTime?
+  notes         String            @default("")
+  terms         String            @default("")
+  publicToken   String?           @unique
+  periodStart   DateTime?
+  periodEnd     DateTime?
+  cycle         Int?
+  createdById   String
+  createdBy     User              @relation("InvoiceCreator", fields: [createdById], references: [id])
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  payments      Payment[]
+  emailLogs     EmailLog[]
+
+  @@index([clientId, status])
+  @@index([status, dueDate])
+  @@index([planId])
+  @@index([milestoneId])
+  @@index([dueDate])
+  @@index([brandId])
+}
+
+model Payment {
+  id           String        @id @map("_id")
+  invoiceId    String
+  invoice      Invoice       @relation(fields: [invoiceId], references: [id])
+  clientId     String
+  client       Client        @relation(fields: [clientId], references: [id])
+  amount       Float
+  currency     String        @default("USD")
+  paidAt       DateTime      @default(now())
+  method       PaymentMethod @default(BANK_TRANSFER)
+  reference    String        @default("")
+  notes        String        @default("")
+  recordedById String
+  recordedBy   User          @relation("PaymentRecorder", fields: [recordedById], references: [id])
+  createdAt    DateTime      @default(now())
+
+  @@index([invoiceId])
+  @@index([clientId])
+  @@index([paidAt])
+}
+
+model EmailLog {
+  id                String      @id @map("_id")
+  to                String
+  cc                String?
+  subject           String
+  template          String
+  status            EmailStatus @default(PENDING)
+  provider          String      @default("resend")
+  providerMessageId String?
+  error             String?
+  relatedEntityType String?
+  relatedEntityId   String?
+  idempotencyKey    String?
+  createdAt         DateTime    @default(now())
+  sentAt            DateTime?
+  invoice           Invoice?    @relation(fields: [invoiceId], references: [id])
+  invoiceId         String?
+
+  @@index([relatedEntityType, relatedEntityId])
+  @@index([idempotencyKey])
+  @@index([createdAt])
+}
+
+model InvoiceSettings {
+  id                 String   @id @default("default") @map("_id")
+  companyName        String   @default("Nexus Digital Solutions")
+  companyAddress     String   @default("London • New York • Singapore • Dubai")
+  companyEmail       String   @default("billing@nexuscrm.io")
+  companyPhone       String   @default("")
+  taxId              String   @default("")
+  bankDetails        String   @default("Bank: First Global Bank\nAccount Name: Nexus Digital Solutions\nAccount No: 0000-0000-0000\nSWIFT: NEXUSGB2X")
+  defaultCurrency    String   @default("USD")
+  defaultTaxRate     Float    @default(0)
+  defaultTerms       String   @default("Payment due within 15 days of invoice date.")
+  defaultDueDays     Int      @default(15)
+  invoicePrefix      String   @default("INV")
+  footerNote         String   @default("Thank you for your business.")
+  reminderDaysBefore Int[]    @default([7, 3, 1])
+  reminderDaysAfter  Int[]    @default([1, 7, 14])
+  updatedAt          DateTime @updatedAt
+}
