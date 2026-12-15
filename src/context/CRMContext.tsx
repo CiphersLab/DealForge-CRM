@@ -168,7 +168,6 @@ interface CRMContextType {
   apiError: string | null;
   clearApiError: () => void;
   refresh: () => Promise<void>;
-  resetDemoData: () => Promise<void>;
 }
 
 const CRMContext = createContext<CRMContextType | undefined>(undefined);
@@ -610,10 +609,6 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
     }
   };
 
-  const resetDemoData = async () => {
-    await mutate('/api/admin/reset', 'POST');
-  };
-
   // ---- Billing, invoices & payments ----
 
   const createBillingPlan = (data: Record<string, unknown>) =>
@@ -799,7 +794,6 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
         apiError,
         clearApiError: () => setApiError(null),
         refresh,
-        resetDemoData,
       }}
     >
       {children}

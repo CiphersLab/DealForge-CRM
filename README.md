@@ -46,7 +46,7 @@ Permissions are enforced **server-side** in every API/service and **reflected in
 
 | Role | Scope |
 | --- | --- |
-| **ADMIN** | Everything: all sales data, users & roles, master data/settings, billing, invoices, payments, audit logs, factory reset. |
+| **ADMIN** | Everything: all sales data, users & roles, master data/settings, billing, invoices, payments, audit logs. |
 | **MANAGER** | All leads/clients/proposals, reassign & archive leads, team reports, view billing/invoices. No user management, master settings or audit logs. |
 | **SALES** | Only assigned leads and related clients, messages, follow-ups, meetings, proposals; read-only billing/invoices for own clients. No settings or user management. |
 | **FINANCE** | Full billing: plans, milestones, invoices, payments, reminders, invoice settings. Read-only sales context (leads/clients/proposals) and financial reports. |
@@ -192,7 +192,7 @@ Seed data includes sample billing: a monthly retainer (one paid invoice + one se
 | `npm run db:seed` | Wipe and re-seed the database including sample billing data |
 | `npm run db:reset` | Force-reset schema then seed |
 
-Admins can also reset data from **System Settings → Reset Database** or the profile menu (resets users, leads, billing, invoices, emails and settings back to seed defaults).
+To reset demo data from the command line, run `npm run db:seed` (wipes and re-seeds users, leads, billing, invoices, emails and settings back to seed defaults).
 
 ## Project structure
 
@@ -231,7 +231,7 @@ src/
     importExport.ts        # Excel/CSV import/export, templates and validation
     stages.ts              # Dynamic stage automation lookups
     email.ts               # Resend email service, templates, EmailLog
-    seed.ts                # Seed + factory reset logic
+    seed.ts                # Seed + full CLI reset logic (npm run db:seed)
     ai.ts                  # Server-side Gemini features
   services/                # Client-side AI orchestration, simulated audio, proposal/invoice PDF, notifications
   types/                   # Shared domain types + next-auth augmentation
@@ -250,7 +250,6 @@ src/
 - **Import/export**: `GET /api/export/[entity]?format=csv|xlsx` (`leads`, `clients`, `invoices`), `POST /api/import/[entity]` (`leads`, `clients`), `GET /api/import/template/[entity]?format=csv|xlsx`
 - **Notifications & cron**: `PATCH /api/notifications` (read all), `PATCH /api/notifications/[id]`, `GET|POST /api/cron/billing` (CRON_SECRET or admin/finance session)
 - **AI**: `POST /api/ai/[action]` — `reply`, `summarize`, `chat`, `analyze-meeting`, `suggest-followup`, `proposal`
-- **Admin**: `POST /api/admin/reset` (ADMIN only)
 
 ## Before production
 
