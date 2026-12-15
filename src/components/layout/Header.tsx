@@ -10,7 +10,6 @@ import {
   Plus,
   Bell,
   ChevronDown,
-  RefreshCw,
   LogOut,
   UserCircle,
 } from 'lucide-react';
@@ -21,7 +20,7 @@ export const Header: React.FC<{
   onOpenAddLead: () => void;
   onOpenNotifications: () => void;
 }> = ({ onOpenMobileNav, onOpenSearch, onOpenAddLead, onOpenNotifications }) => {
-  const { currentUser, currentView, unreadNotificationCount, setCurrentView, logout, resetDemoData, can } = useCRM();
+  const { currentUser, currentView, unreadNotificationCount, setCurrentView, logout, can } = useCRM();
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
   const viewTitles: Record<string, { title: string; category?: string }> = {
@@ -182,24 +181,6 @@ export const Header: React.FC<{
                 </div>
 
                 <div className="pt-1.5 space-y-0.5">
-                  {can('settings:manage') && (
-                    <button
-                      onClick={() => {
-                        setProfileDropdownOpen(false);
-                        if (
-                          window.confirm(
-                            'Reset the shared database to the original demo data? All changes will be lost.'
-                          )
-                        ) {
-                          void resetDemoData();
-                        }
-                      }}
-                      className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Reset Sample Data</span>
-                    </button>
-                  )}
                   <button
                     onClick={() => {
                       setProfileDropdownOpen(false);
