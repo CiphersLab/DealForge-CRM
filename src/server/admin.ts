@@ -463,21 +463,51 @@ export async function deleteBrand(user: CrmUser, id: string): Promise<void> {
   }
   const existing = await prisma.brand.findUnique({ where: { id } });
   if (!existing) throw new ApiError(404, 'Brand not found.');
-  if (existing.isDefault) throw new ApiError(400, 'The default brand cannot be deleted.');
-  const [leads, clients, proposals, plans, invoices, channels] = await Promise.all([
-    prisma.lead.count({ where: { brandId: id } }),
-    prisma.client.count({ where: { brandId: id } }),
-    prisma.proposal.count({ where: { brandId: id } }),
-    prisma.billingPlan.count({ where: { brandId: id } }),
-    prisma.invoice.count({ where: { brandId: id } }),
-    prisma.channelSource.count({ where: { brandId: id } }),
-  ]);
-  if (leads + clients + proposals + plans + invoices + channels > 0) {
-    throw new ApiError(400, 'This brand is in use. Deactivate it instead.');
-  }
+
+  // Choose a replacement brand: the current default for a non-default brand,
+  // otherwise the next active brand (then any remaining brand). If no other
+  // brand exists, records are simply unassigned from their brand.
+  const otherBrands = await prisma.brand.findMany({
+    where: { id: { not: id } },
+    orderBy: { order: 'asc' },
+  });
+  const activeOthers = otherBrands.filter((b) => b.active);
+  const currentDefault = otherBrands.find((b) => b.isDefault);
+  const replacement = existing.isDefault
+    ? activeOthers[0] || otherBrands[0] || null
+    : currentDefault || activeOthers[0] || otherBrands[0] || null;
+  const replacementId = replacement?.id ?? null;
+
   await prisma.$transaction(async (tx) => {
+    if (replacement) {
+      const stillHasDefault = await tx.brand.count({ where: { isDefault: true, id: { not: id } } });
+      if (existing.isDefault || stillHasDefault === 0) {
+        await tx.brand.update({
+          where: { id: replacement.id },
+          data: { isDefault: true, active: true },
+        });
+      }
+    }
+
+    // Move every reference to the replacement brand before deleting, so no
+    // leads, clients, proposals, plans, invoices or channel links are orphaned.
+    await tx.lead.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+    await tx.client.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+    await tx.proposal.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+    await tx.billingPlan.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+    await tx.invoice.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+    await tx.channelSource.updateMany({ where: { brandId: id }, data: { brandId: replacementId } });
+
     await tx.brand.delete({ where: { id } });
-    await recordAudit(tx, user, 'DELETE_BRAND', 'SETTING', id, existing.name);
+    await recordAudit(
+      tx,
+      user,
+      'DELETE_BRAND',
+      'SETTING',
+      id,
+      existing.name,
+      replacement ? `Reassigned to ${replacement.name}` : 'Unassigned from all records'
+    );
   });
 }
 

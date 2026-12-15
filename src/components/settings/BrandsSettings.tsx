@@ -132,7 +132,13 @@ export const BrandsSettings: React.FC = () => {
   };
 
   const handleDelete = async (b: Brand) => {
-    if (!window.confirm(`Delete brand "${b.name}"? Only brands not in use can be deleted.`)) return;
+    const others = sorted.filter((x) => x.id !== b.id);
+    const replacement = others.find((x) => x.active) || others[0] || null;
+    const used = usageOf(b.id);
+    const message = replacement
+      ? `Delete brand "${b.name}"? ${used} record(s) using it will be moved to "${replacement.name}"${b.isDefault ? `, which will become the new default brand` : ''}. This cannot be undone.`
+      : `Delete brand "${b.name}"? It is the only brand; ${used} record(s) will be unassigned from any brand. You can add a new brand later.`;
+    if (!window.confirm(message)) return;
     setBusy(true);
     await deleteBrand(b.id);
     setBusy(false);
@@ -188,9 +194,9 @@ export const BrandsSettings: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleDelete(b)}
-                    disabled={busy || b.isDefault || used > 0}
+                    disabled={busy}
                     className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                    title={b.isDefault ? 'Default brand cannot be deleted' : used > 0 ? `In use by ${used} record(s)` : 'Delete'}
+                    title="Delete brand (records move to the next/default brand, or are unassigned if it is the last brand)"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

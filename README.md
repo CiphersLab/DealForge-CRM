@@ -22,6 +22,7 @@ Enterprise-style CRM built with **Next.js (App Router)**, **Prisma**, **MongoDB 
 - **Brands** — multiple business entities with logo/color and optional invoice identity (legal name, address, billing email/phone, tax ID, bank details, invoice prefix, footer). Brand is an attribute/filter/report dimension with **no visibility restrictions**.
   - Brands are assigned to leads, clients, proposals, billing plans and invoices. Invoice numbering is per brand (e.g. `NEXUS-2026-0001`, `NCL-2026-0001`), and invoice PDFs/emails/public links use the brand’s identity.
   - Brand filters appear on leads, pipeline, reports, billing plans and invoices.
+  - Admins can delete any brand, including the default: records using it move to the current/new default brand (or are unassigned when deleting the last brand), and the default role is promoted automatically.
 - **Developers** — directory-only records (name, email, phone, avatar, color, skills, active, order). One developer can be assigned to many clients (`Client.developerId`); no login or notification is created for developers. Developer is a filter/report/export dimension on leads, reports, billing plans and invoices. Settings → Developers supports add/edit/deactivate/delete (delete only when no clients are assigned).
 - **Channels & Sources** — one unified catalog replacing the old separate lead sources and hardcoded channel enums. Fields: name, code, icon, color, active, order, `canBeChannel`, optional brand.
   - Lead and Client have a single **Source / Channel** dropdown showing all active catalog entries.

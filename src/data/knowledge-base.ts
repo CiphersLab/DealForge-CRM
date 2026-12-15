@@ -527,15 +527,15 @@ export const KNOWLEDGE_BASE: KBArticle[] = [
     howItWorks: [
       { heading: 'What a brand stores', body: 'Name, code, color, optional logo URL, order, active flag, default flag and invoice identity: legal company name, address, email, phone, tax ID, bank/payment details, invoice prefix, footer note and optional default currency. Blank identity fields fall back to global Invoice Settings.' },
       { heading: 'Where brands are used', body: 'Brands are assigned to leads/clients and inherited by proposals, billing plans and invoices. They appear on lead creation, client info, filters in Leads/Pipeline/Reports/Billing/Invoices/Plans, invoice PDFs/emails/public pages and per-brand invoice numbering.' },
-      { heading: 'Protection rules', body: 'The default brand cannot be deleted or deactivated directly; set another brand as default instead. A brand referenced by any lead, client, proposal, plan, invoice or channel/source cannot be deleted — deactivate it.' },
+      { heading: 'Deleting a brand', body: 'Admins can delete any brand, including the default brand. When you delete a brand, its leads, clients, proposals, billing plans, invoices and channel links are moved to the current default brand (or the next active brand, which becomes the new default if needed). If it is the only brand, those records are unassigned until you add a brand. The default brand still cannot be deactivated directly — set another default first.' },
       { heading: 'No access restriction', body: 'Brands only classify and filter data. Users with the same role can still see all brands.' },
     ],
     tutorial: [
       { title: 'Open Brands', detail: 'As Admin go to Settings → Brands.' },
       { title: 'Add a brand', detail: 'Click Add Brand, fill name/code/color/order and invoice identity fields (legal name, address, tax ID, billing email/phone, bank details, prefix, footer), optionally tick Default, then click Add Brand.' },
-      { title: 'Edit or set default', detail: 'Click Edit on a brand, fill “Default brand for new leads/invoices” on another brand to transfer the default, or deactivate a non-default brand.' },
+      { title: 'Edit or set default', detail: 'Click Edit on a brand, fill “Default brand for new leads/invoices” on another brand to transfer the default, or deactivate a non-default brand. To delete any brand (including the default), click its trash icon and confirm the reassignment notice.' },
       { title: 'Assign to a lead', detail: 'Create a lead with New Lead and choose the brand in Brand / Business; or open a lead → Client Profile & Etiquette → Edit Info → Brand.' },
-      { title: 'Check invoice numbering', detail: 'Create an invoice for a client of that brand (or pass the brand on the invoice) and confirm the number uses that brand’s prefix.' },
+      { title: 'Check invoice numbering', detail: 'Create an invoice for a client of that brand (or pass the brand on the invoice) and confirm the number uses that brand’s prefix. Deleting a brand moves its invoices to the replacement brand.' },
       { title: 'Filter reports and billing', detail: 'Use the All Brands dropdown on Leads, Pipeline, Reports, Billing Overview, Plans and Invoices.' },
     ],
   },
