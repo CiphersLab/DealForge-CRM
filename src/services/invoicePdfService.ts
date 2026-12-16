@@ -31,7 +31,7 @@ export const invoicePdfService = {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(17);
-    doc.text(settings.companyName || 'Nexus Digital Solutions', margin, 17);
+    doc.text(settings.companyName || 'DealForge Digital Solutions', margin, 17);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(203, 213, 225);

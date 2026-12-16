@@ -3,18 +3,18 @@ import { AuthProvider } from '@/components/auth/AuthProvider';
 import '../index.css';
 
 export const metadata: Metadata = {
-  title: 'NexusCRM - AI Sales & Lead Management',
+  title: 'DealForge CRM - AI Sales & Lead Management',
   description:
     'Enterprise-ready Sales CRM and AI Lead Management workspace with intelligent assistant, conversation workflows, follow-up automation, meeting transcription, and proposal generator.',
   openGraph: {
-    title: 'NexusCRM - AI Sales & Lead Management',
+    title: 'DealForge CRM - AI Sales & Lead Management',
     description:
       'Enterprise-ready Sales CRM and AI Lead Management workspace with intelligent assistant, conversation workflows, follow-up automation, meeting transcription, and proposal generator.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NexusCRM - AI Sales & Lead Management',
+    title: 'DealForge CRM - AI Sales & Lead Management',
   },
 };
 

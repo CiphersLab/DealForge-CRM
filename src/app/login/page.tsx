@@ -27,7 +27,7 @@ export default async function LoginRoutePage() {
     <LoginPage
       demoUsers={demoUsers}
       demoMode={demoMode}
-      defaultEmail={demoMode ? demoUsers[0]?.email || 'sarah.j@nexuscrm.io' : ''}
+      defaultEmail={demoMode ? demoUsers[0]?.email || 'sarah.j@dealforgecrm.io' : ''}
       defaultPassword={demoMode ? 'password123' : ''}
     />
   );

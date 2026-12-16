@@ -101,7 +101,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     }
 
     const resend = new Resend(apiKey);
-    const from = process.env.EMAIL_FROM || 'NexusCRM <onboarding@resend.dev>';
+    const from = process.env.EMAIL_FROM || 'DealForge CRM <onboarding@resend.dev>';
     const result = await resend.emails.send({
       from,
       to: normalizeList(input.to),
@@ -286,24 +286,24 @@ export async function sendInvoiceNotificationEmail(opts: {
 export async function sendWelcomeEmail(opts: { to: string; name: string; password: string }): Promise<SendEmailResult> {
   const body = `
     <p style="margin:0 0 14px;font-size:13px;color:#334155;">Hi ${escapeHtml(opts.name)},</p>
-    <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#475569;">An account has been created for you on NexusCRM. Sign in with the temporary credentials below and update your profile details after your first login.</p>
+    <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#475569;">An account has been created for you on DealForge CRM. Sign in with the temporary credentials below and update your profile details after your first login.</p>
     <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;color:#0f172a;line-height:1.7;">
       <div><strong>Email:</strong> ${escapeHtml(opts.to)}</div>
       <div><strong>Temporary password:</strong> ${escapeHtml(opts.password)}</div>
     </div>
     <table style="width:100%;margin-top:18px;"><tr><td style="text-align:center;">
-      <a href="${escapeHtml(appUrl())}/login" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 22px;border-radius:10px;">Sign in to NexusCRM</a>
+      <a href="${escapeHtml(appUrl())}/login" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:11px 22px;border-radius:10px;">Sign in to DealForge CRM</a>
     </td></tr></table>`;
   const html = emailShell({
-    companyName: 'NexusCRM',
-    heading: 'Welcome to NexusCRM',
+    companyName: 'DealForge CRM',
+    heading: 'Welcome to DealForge CRM',
     intro: 'Your workspace account is ready.',
     body,
     footer: 'If you were not expecting this invitation, please contact your administrator.',
   });
   return sendEmail({
     to: opts.to,
-    subject: 'Welcome to NexusCRM — your account is ready',
+    subject: 'Welcome to DealForge CRM — your account is ready',
     html,
     template: 'user_welcome',
     relatedEntityType: 'USER',

@@ -31,7 +31,7 @@ export async function GET(
     const format = url.searchParams.get('format') === 'csv' ? 'csv' : 'xlsx';
     const data = await EXPORTERS[entity](user);
     const file = buildExportFile(data, format);
-    const filename = `nexuscrm-${entity}-${new Date().toISOString().slice(0, 10)}.${file.extension}`;
+    const filename = `dealforge-${entity}-${new Date().toISOString().slice(0, 10)}.${file.extension}`;
     return new Response(new Uint8Array(file.buffer), {
       status: 200,
       headers: {

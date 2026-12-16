@@ -33,7 +33,7 @@ function parseDate(value: string | undefined | null): Date | undefined {
 }
 
 /**
- * Wipes every collection and restores the original NexusCRM demo data set.
+ * Wipes every collection and restores the original DealForge CRM demo data set.
  * Also used by the admin-only "Reset Demo Database" endpoint.
  */
 export async function seedDatabase(): Promise<{ users: number; leads: number; proposals: number }> {
@@ -256,7 +256,7 @@ export async function seedDatabase(): Promise<{ users: number; leads: number; pr
       type: 'RECURRING',
       status: 'ACTIVE',
       clientId: 'client-1',
-      brandId: 'brand-nexus',
+      brandId: 'brand-dealforge',
       leadId: 'lead-1024',
       currency: 'USD',
       totalValue: 4500,
@@ -278,9 +278,9 @@ export async function seedDatabase(): Promise<{ users: number; leads: number; pr
   await prisma.invoice.create({
     data: {
       id: 'inv-seed-1',
-      invoiceNumber: `NEXUS-${year}-0001`,
+      invoiceNumber: `DF-${year}-0001`,
       clientId: 'client-1',
-      brandId: 'brand-nexus',
+      brandId: 'brand-dealforge',
       leadId: 'lead-1024',
       planId: 'plan-retainer-1024',
       title: `${retainerName} — ${thisPeriod}`,
@@ -311,9 +311,9 @@ export async function seedDatabase(): Promise<{ users: number; leads: number; pr
   await prisma.invoice.create({
     data: {
       id: 'inv-seed-2',
-      invoiceNumber: `NEXUS-${year}-0002`,
+      invoiceNumber: `DF-${year}-0002`,
       clientId: 'client-1',
-      brandId: 'brand-nexus',
+      brandId: 'brand-dealforge',
       leadId: 'lead-1024',
       planId: 'plan-retainer-1024',
       title: `${retainerName} — ${prevPeriod}`,
@@ -475,7 +475,7 @@ export async function seedDatabase(): Promise<{ users: number; leads: number; pr
     data: [
       { id: 'lead', seq: leadSeq },
       { id: 'proposal', seq: proposalSeq },
-      { id: 'invoice:brand-nexus', seq: 2 },
+      { id: 'invoice:brand-dealforge', seq: 2 },
       { id: 'invoice:brand-cloud', seq: 1 },
       { id: 'invoice:brand-studio', seq: 0 },
     ] as Prisma.CounterCreateManyInput[],

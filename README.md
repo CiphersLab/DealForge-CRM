@@ -1,6 +1,23 @@
-# NexusCRM — AI Sales, Billing & Lead Management
+<p align="center">
+  <img src="public/logo.svg" alt="DealForge CRM logo" width="96" height="96" />
+</p>
 
-Enterprise-style CRM built with **Next.js (App Router)**, **Prisma**, **MongoDB Atlas**, and **NextAuth (Auth.js v5)**. It covers sales pipeline management, proposals, role-based access control, recurring/installment/milestone billing, invoice generation & tracking, email notifications via Resend, and an in-process **node-cron** scheduler for billing and reminder automation.
+<h1 align="center">DealForge CRM</h1>
+
+<p align="center">
+  <strong>AI Sales, Billing &amp; Lead Management</strong><br />
+  An open-source, enterprise-style CRM built with Next.js, Prisma, MongoDB Atlas and NextAuth.
+</p>
+
+<p align="center">
+  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&amp;logoColor=white" alt="Next.js" /></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&amp;logoColor=white" alt="TypeScript" /></a>
+  <a href="https://www.prisma.io"><img src="https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&amp;logoColor=white" alt="Prisma" /></a>
+  <a href="https://www.mongodb.com/atlas"><img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&amp;logoColor=white" alt="MongoDB Atlas" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0" /></a>
+</p>
+
+DealForge CRM is built with **Next.js (App Router)**, **Prisma**, **MongoDB Atlas**, and **NextAuth (Auth.js v5)**. It covers sales pipeline management, proposals, role-based access control, recurring/installment/milestone billing, invoice generation & tracking, email notifications via Resend, and an in-process **node-cron** scheduler for billing and reminder automation.
 
 ## Features
 
@@ -20,7 +37,7 @@ Enterprise-style CRM built with **Next.js (App Router)**, **Prisma**, **MongoDB 
 
 ### Brands, developers & unified channels/sources
 - **Brands** — multiple business entities with logo/color and optional invoice identity (legal name, address, billing email/phone, tax ID, bank details, invoice prefix, footer). Brand is an attribute/filter/report dimension with **no visibility restrictions**.
-  - Brands are assigned to leads, clients, proposals, billing plans and invoices. Invoice numbering is per brand (e.g. `NEXUS-2026-0001`, `NCL-2026-0001`), and invoice PDFs/emails/public links use the brand’s identity.
+  - Brands are assigned to leads, clients, proposals, billing plans and invoices. Invoice numbering is per brand (e.g. `DF-2026-0001`, `DCL-2026-0001`), and invoice PDFs/emails/public links use the brand’s identity.
   - Brand filters appear on leads, pipeline, reports, billing plans and invoices.
   - Admins can delete any brand, including the default: records using it move to the current/new default brand (or are unassigned when deleting the last brand), and the default role is promoted automatically.
 - **Developers** — directory-only records (name, email, phone, avatar, color, skills, active, order). One developer can be assigned to many clients (`Client.developerId`); no login or notification is created for developers. Developer is a filter/report/export dimension on leads, reports, billing plans and invoices. Settings → Developers supports add/edit/deactivate/delete (delete only when no clients are assigned).
@@ -92,22 +109,30 @@ Guard rails: admins cannot demote/deactivate the last active admin or themselves
 
 - Node.js 20.9+ (tested on Node 22)
 - A **MongoDB Atlas** cluster (Atlas clusters are replica sets, which Prisma needs for multi-document transactions).
-- In Atlas: create a database user, allow your IP under **Network Access**, and copy the connection string from **Connect → Drivers**. Include a database name such as `nexuscrm`.
+- In Atlas: create a database user, allow your IP under **Network Access**, and copy the connection string from **Connect → Drivers**. Include a database name such as `dealforgecrm`.
 - Optional: a Resend account with a verified sending domain for live emails.
 
 ## Setup
 
-1. Create `.env` from `.env.example` and set at least `DATABASE_URL`, `AUTH_SECRET`, and (for email) `RESEND_API_KEY` / `EMAIL_FROM`:
+1. Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/CiphersLab/DealForge-CRM.git
+cd DealForge-CRM
+npm install
+```
+
+2. Create `.env` from `.env.example` and set at least `DATABASE_URL`, `AUTH_SECRET`, and (for email) `RESEND_API_KEY` / `EMAIL_FROM`:
 
 ```env
-DATABASE_URL="mongodb+srv://USERNAME:PASSWORD@CLUSTER.mongodb.net/nexuscrm?retryWrites=true&w=majority"
+DATABASE_URL="mongodb+srv://USERNAME:PASSWORD@CLUSTER.mongodb.net/dealforgecrm?retryWrites=true&w=majority"
 AUTH_SECRET="generate-with-openssl-rand-base64-32"
 AUTH_TRUST_HOST="true"
 NEXTAUTH_URL="http://localhost:3000"
 APP_URL="http://localhost:3000"
 
 RESEND_API_KEY="re_..."
-EMAIL_FROM="NexusCRM <billing@yourdomain.com>"
+EMAIL_FROM="DealForge CRM <billing@yourdomain.com>"
 
 CRON_SECRET="generate-a-random-secret"
 BILLING_CRON_SCHEDULE="0 8 * * *"
@@ -115,10 +140,9 @@ BILLING_CRON_TIMEZONE="UTC"
 DISABLE_BILLING_CRON="false"
 ```
 
-2. Install, push the schema to Atlas, seed, and start:
+3. Push the schema to Atlas, seed demo data, and start the dev server:
 
 ```bash
-npm install
 npm run db:push         # create collections and indexes in Atlas
 npm run db:seed         # seed demo data (incl. sample billing plans/invoices)
 npm run dev             # http://localhost:3000
@@ -135,15 +159,15 @@ npm start
 
 ### Deploying under a sub-path
 
-Set `NEXT_PUBLIC_BASE_PATH` (for example `/nexuscrm`) **before** `npm run build`; Next.js inlines the base path into the client bundle. Also point `NEXTAUTH_URL` at the public auth handler and set `APP_URL` to the app's public URL:
+Set `NEXT_PUBLIC_BASE_PATH` (for example `/dealforge-crm`) **before** `npm run build`; Next.js inlines the base path into the client bundle. Also point `NEXTAUTH_URL` at the public auth handler and set `APP_URL` to the app's public URL:
 
 ```env
-NEXT_PUBLIC_BASE_PATH="/nexuscrm"
-NEXTAUTH_URL="https://example.com/nexuscrm/api/auth"
-APP_URL="https://example.com/nexuscrm"
+NEXT_PUBLIC_BASE_PATH="/dealforge-crm"
+NEXTAUTH_URL="https://example.com/dealforge-crm/api/auth"
+APP_URL="https://example.com/dealforge-crm"
 ```
 
-The reverse proxy must forward the `/nexuscrm` prefix unchanged (do not strip it). Raw client `fetch` calls, auth redirects, and public invoice links use the shared `withBasePath` helper in `src/lib/base-path.ts`.
+The reverse proxy must forward the `/dealforge-crm` prefix unchanged (do not strip it). Raw client `fetch` calls, auth redirects, and public invoice links use the shared `withBasePath` helper in `src/lib/base-path.ts`.
 
 ### Environment variables
 
@@ -155,7 +179,7 @@ The reverse proxy must forward the `/nexuscrm` prefix unchanged (do not strip it
 | `NEXTAUTH_URL` / `APP_URL` | Public app URL used for auth callbacks and public invoice links |
 | `GEMINI_API_KEY` / `GEMINI_MODEL` | Optional Google Gemini key/model. Without a key, AI uses deterministic fallbacks |
 | `RESEND_API_KEY` | Optional Resend API key. Without it, emails are logged as SKIPPED |
-| `EMAIL_FROM` | Verified Resend sender, e.g. `NexusCRM <billing@yourdomain.com>` (defaults to Resend's onboarding sender for testing) |
+| `EMAIL_FROM` | Verified Resend sender, e.g. `DealForge CRM <billing@yourdomain.com>` (defaults to Resend's onboarding sender for testing) |
 | `CRON_SECRET` | Bearer secret for `/api/cron/billing` when triggered by an external scheduler |
 | `BILLING_CRON_SCHEDULE` | node-cron expression (default `0 8 * * *`) |
 | `BILLING_CRON_TIMEZONE` | Timezone for the cron schedule (default `UTC`) |
@@ -168,15 +192,15 @@ All seeded users share the password `password123`. The login page's one-click pe
 
 | Name | Email | Role |
 | --- | --- | --- |
-| Sarah Jenkins | `sarah.j@nexuscrm.io` | ADMIN |
-| Ahmed Khan | `ahmed.k@nexuscrm.io` | SALES |
-| Elena Rostova | `elena.r@nexuscrm.io` | SALES |
-| David Miller | `david.m@nexuscrm.io` | SALES |
-| Priya Sharma | `priya.s@nexuscrm.io` | SALES |
-| Carlos Mendez | `carlos.m@nexuscrm.io` | SALES |
-| Marcus Chen | `marcus.chen@nexuscrm.io` | MANAGER |
-| Grace Okafor | `grace.finance@nexuscrm.io` | FINANCE |
-| Liam Park | `liam.viewer@nexuscrm.io` | VIEWER |
+| Sarah Jenkins | `sarah.j@dealforgecrm.io` | ADMIN |
+| Ahmed Khan | `ahmed.k@dealforgecrm.io` | SALES |
+| Elena Rostova | `elena.r@dealforgecrm.io` | SALES |
+| David Miller | `david.m@dealforgecrm.io` | SALES |
+| Priya Sharma | `priya.s@dealforgecrm.io` | SALES |
+| Carlos Mendez | `carlos.m@dealforgecrm.io` | SALES |
+| Marcus Chen | `marcus.chen@dealforgecrm.io` | MANAGER |
+| Grace Okafor | `grace.finance@dealforgecrm.io` | FINANCE |
+| Liam Park | `liam.viewer@dealforgecrm.io` | VIEWER |
 
 Seed data includes sample billing: a monthly retainer (one paid invoice + one sent invoice), an overdue milestone invoice, and a milestone plan with approved/in-progress/pending milestones. All users receive `password123` on creation; replace this flow before production use. Password hashes live on `User.passwordHash` and are never returned by the API.
 
@@ -237,7 +261,7 @@ src/
   types/                   # Shared domain types + next-auth augmentation
 ```
 
-## API overview (new/changed)
+## API overview
 
 - **Auth/context**: `GET|POST /api/auth/[...nextauth]`, `GET /api/bootstrap` (role-scoped), `GET /api/health`
 - **Leads**: `POST /api/leads`, `PATCH|DELETE /api/leads/[id]`, `POST /api/leads/[id]/assign|status|archive|messages`, `POST /api/leads/bulk-assign|bulk-status`, `PATCH /api/clients/[id]`
@@ -258,3 +282,11 @@ src/
 - Set a strong `AUTH_SECRET` and `CRON_SECRET`; use Atlas with authentication enabled and a verified Resend sending domain.
 - Run the Node.js server as a long-lived process if using node-cron; otherwise disable it and schedule `/api/cron/billing` externally.
 - Review invoice reminder schedules and bank/payment instructions under **Settings → Invoice Settings**.
+
+## Contributing
+
+Contributions are welcome! Open an issue to discuss ideas or bugs, fork the repository, create a feature branch, and submit a pull request.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

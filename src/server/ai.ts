@@ -40,7 +40,7 @@ async function getRuntime(feature: keyof AiRuntime['settings']): Promise<AiRunti
   return {
     ai: new GoogleGenAI({
       apiKey,
-      httpOptions: { headers: { 'User-Agent': 'nexuscrm-nextjs' } },
+      httpOptions: { headers: { 'User-Agent': 'dealforge-crm-nextjs' } },
     }),
     model: process.env.GEMINI_MODEL || resolved.model || 'gemini-3.8-flash',
     temperature: resolved.temperature,
@@ -215,7 +215,7 @@ export async function chatWithAssistant(user: CrmUser, leadId: string, question:
     if (!question.trim()) throw new ApiError(400, 'Question is required.');
     const runtime = await getRuntime('enableReplies');
     const ctx = await loadLeadContext(user, leadId);
-    const prompt = `You are Nexus AI, an intelligent CRM Sales Assistant for the salesperson.
+    const prompt = `You are DealForge AI, an intelligent CRM Sales Assistant for the salesperson.
 Answer this specific question using the provided lead context:
 Lead Info:
 - Client: ${ctx.client.name} (${ctx.client.companyName})
@@ -325,7 +325,7 @@ export async function generateProposalDraft(user: CrmUser, leadId: string, packa
 
     if (!selectedPkg) throw new ApiError(503, 'No packages available for proposal generation.');
 
-    const prompt = `You are a senior proposal writer at Nexus Systems. Draft a commercial proposal for:
+    const prompt = `You are a senior proposal writer at DealForge. Draft a commercial proposal for:
 Client: ${ctx.client.name} (${ctx.client.companyName}, ${ctx.client.city}, ${ctx.country.name})
 Service: ${ctx.service.name}
 Lead status: ${ctx.statusName}
@@ -347,7 +347,7 @@ Return strict JSON only, no markdown, with exactly these keys:
       title: str(parsed.title, `${ctx.client.companyName} - ${ctx.service.name} Implementation Proposal`),
       projectOverview: str(
         parsed.projectOverview,
-        `Nexus Systems proposes a ${ctx.service.name} engagement for ${ctx.client.companyName}.`
+        `DealForge proposes a ${ctx.service.name} engagement for ${ctx.client.companyName}.`
       ),
       requirements: strList(parsed.requirements, [`Discovery workshop for ${ctx.client.companyName}`]),
       scope: strList(parsed.scope, ['Discovery, implementation, QA and deployment']),

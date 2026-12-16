@@ -63,7 +63,7 @@ export const DataTransferPage: React.FC = () => {
     setBusy(`export-${entity}-${format}`);
     setMessage(null);
     try {
-      await downloadFile(`/api/export/${entity}?format=${format}`, `nexuscrm-${entity}.${format}`);
+      await downloadFile(`/api/export/${entity}?format=${format}`, `dealforge-${entity}.${format}`);
       setMessage({ type: 'success', text: `${entity[0].toUpperCase() + entity.slice(1)} exported as ${format.toUpperCase()}.` });
     } catch (error) {
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Export failed.' });
@@ -78,7 +78,7 @@ export const DataTransferPage: React.FC = () => {
     try {
       await downloadFile(
         `/api/import/template/${entity}?format=${format}`,
-        `nexuscrm-${entity}-import-sample.${format}`
+        `dealforge-${entity}-import-sample.${format}`
       );
     } catch (error) {
       setMessage({ type: 'error', text: error instanceof Error ? error.message : 'Template download failed.' });

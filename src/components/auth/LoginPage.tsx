@@ -4,8 +4,9 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Avatar } from '../common/Avatar';
+import { LogoMark } from '../common/Logo';
 import type { Role } from '@/types/crm';
-import { ShieldCheck, ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
+import { ArrowRight, Lock, Mail, AlertCircle } from 'lucide-react';
 
 export interface DemoPersona {
   id: string;
@@ -75,10 +76,8 @@ export const LoginPage: React.FC<{
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="p-8 pb-6 bg-slate-50 border-b border-slate-100 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-lg shadow-indigo-600/30">
-            <ShieldCheck className="w-7 h-7" />
-          </div>
-          <h2 className="text-xl font-black text-slate-900 tracking-tight">NexusCRM Enterprise</h2>
+          <LogoMark className="w-14 h-14 mx-auto mb-3 rounded-2xl shadow-lg shadow-indigo-600/30" />
+          <h2 className="text-xl font-black text-slate-900 tracking-tight">DealForge CRM</h2>
           <p className="text-xs text-slate-500 mt-1">AI Sales CRM &amp; Lead Management System</p>
         </div>
 

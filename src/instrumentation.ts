@@ -11,9 +11,9 @@ export async function register() {
   if (process.env.NEXT_PHASE === 'phase-production-build') return;
   if (process.env.DISABLE_BILLING_CRON === 'true') return;
 
-  const globalState = globalThis as unknown as { __nexuscrmBillingCronStarted?: boolean };
-  if (globalState.__nexuscrmBillingCronStarted) return;
-  globalState.__nexuscrmBillingCronStarted = true;
+  const globalState = globalThis as unknown as { __dealForgeBillingCronStarted?: boolean };
+  if (globalState.__dealForgeBillingCronStarted) return;
+  globalState.__dealForgeBillingCronStarted = true;
 
   try {
     const cron = await import('node-cron');
@@ -23,7 +23,7 @@ export async function register() {
 
     if (!cron.validate(schedule)) {
       console.error(`[billing-cron] Invalid BILLING_CRON_SCHEDULE "${schedule}". Scheduler not started.`);
-      globalState.__nexuscrmBillingCronStarted = false;
+      globalState.__dealForgeBillingCronStarted = false;
       return;
     }
 
@@ -37,14 +37,14 @@ export async function register() {
           console.error('[billing-cron] Sweep failed:', error);
         }
       },
-      { timezone, name: 'nexuscrm-billing-sweep' }
+      { timezone, name: 'dealforge-billing-sweep' }
     );
 
     console.log(
       `[billing-cron] node-cron scheduled "${schedule}" (${timezone}). Manual trigger: POST /api/cron/billing`
     );
   } catch (error) {
-    globalState.__nexuscrmBillingCronStarted = false;
+    globalState.__dealForgeBillingCronStarted = false;
     console.error('[billing-cron] Failed to start scheduler:', error);
   }
 }

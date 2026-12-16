@@ -210,9 +210,9 @@ const EMPTY_SNAPSHOT: CrmSnapshot = {
   emailLogs: [],
   invoiceSettings: {
     id: 'default',
-    companyName: 'Nexus Digital Solutions',
+    companyName: 'DealForge Digital Solutions',
     companyAddress: 'London • New York • Singapore • Dubai',
-    companyEmail: 'billing@nexuscrm.io',
+    companyEmail: 'billing@dealforgecrm.io',
     companyPhone: '',
     taxId: '',
     bankDetails: '',
@@ -672,7 +672,7 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-3 text-slate-500">
           <div className="w-8 h-8 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
-          <p className="text-xs font-semibold uppercase tracking-wider">Loading NexusCRM workspace…</p>
+          <p className="text-xs font-semibold uppercase tracking-wider">Loading DealForge CRM workspace…</p>
         </div>
       </div>
     );

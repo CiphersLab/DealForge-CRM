@@ -72,13 +72,13 @@ const aiSettingsSelect = {
 
 const DEFAULT_INVOICE_SETTINGS: InvoiceSettings = {
   id: 'default',
-  companyName: 'Nexus Digital Solutions',
+  companyName: 'DealForge Digital Solutions',
   companyAddress: 'London • New York • Singapore • Dubai',
-  companyEmail: 'billing@nexuscrm.io',
+  companyEmail: 'billing@dealforgecrm.io',
   companyPhone: '',
   taxId: '',
   bankDetails:
-    'Bank: First Global Bank\nAccount Name: Nexus Digital Solutions\nAccount No: 0000-0000-0000\nSWIFT: NEXUSGB2X',
+    'Bank: First Global Bank\nAccount Name: DealForge Digital Solutions\nAccount No: 0000-0000-0000\nSWIFT: DFGB2X',
   defaultCurrency: 'USD',
   defaultTaxRate: 0,
   defaultTerms: 'Payment due within 15 days of invoice date.',

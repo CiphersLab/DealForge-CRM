@@ -3,6 +3,7 @@
 import React from 'react';
 import { useCRM } from '../../context/CRMContext';
 import { Avatar } from '../common/Avatar';
+import { LogoMark } from '../common/Logo';
 import { ROLE_LABELS } from '@/lib/permissions';
 import {
   LayoutDashboard,
@@ -22,7 +23,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
   UserCircle,
   CreditCard,
   Receipt,
@@ -161,12 +161,10 @@ export const Sidebar: React.FC<{
             onClick={() => setCurrentView('dashboard')}
             className="flex items-center gap-2.5 overflow-hidden text-left cursor-pointer focus:outline-hidden"
           >
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shrink-0 shadow-xs">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
+            <LogoMark className="w-8 h-8 shrink-0 rounded-lg shadow-xs" />
             {!collapsed && (
               <span className="font-bold text-sm tracking-tight text-white">
-                Nexus<span className="text-indigo-400">CRM</span>
+                Deal<span className="text-indigo-400">Forge</span>
               </span>
             )}
           </button>

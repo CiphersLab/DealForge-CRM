@@ -10,7 +10,7 @@ import { prisma } from '../src/lib/prisma';
 async function main() {
   const email = (process.env.ADMIN_EMAIL || 'info@cipherslab.com').trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  const name = process.env.ADMIN_NAME || 'NexusCRM Admin';
+  const name = process.env.ADMIN_NAME || 'DealForge CRM Admin';
   if (!password) throw new Error('ADMIN_PASSWORD is required');
 
   const passwordHash = await bcrypt.hash(password, 12);

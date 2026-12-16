@@ -21,7 +21,7 @@ export const InvoiceDocument: React.FC<{
             <span className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-xs font-black">
               N
             </span>
-            <span className="font-extrabold text-base tracking-tight">{settings.companyName || 'Nexus Digital Solutions'}</span>
+            <span className="font-extrabold text-base tracking-tight">{settings.companyName || 'DealForge Digital Solutions'}</span>
           </div>
           <p className="text-[11px] text-slate-300 mt-2 whitespace-pre-line">{settings.companyAddress}</p>
           <p className="text-[11px] text-slate-400 mt-1">

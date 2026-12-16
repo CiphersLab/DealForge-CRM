@@ -86,7 +86,7 @@ export const ProposalViewModal: React.FC<{
                   N
                 </span>
                 <span className="font-extrabold text-base tracking-tight text-slate-900">
-                  NEXUS DIGITAL SOLUTIONS
+                  DEALFORGE DIGITAL SOLUTIONS
                 </span>
               </div>
               <p className="text-xs text-slate-500">Enterprise Digital Transformation & Software Systems</p>

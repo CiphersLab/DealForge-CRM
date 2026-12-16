@@ -489,7 +489,7 @@ export async function buildImportTemplate(entity: ImportEntity, format: 'xlsx' |
   }
 
   const ws = sheetFromData({ headers, rows: sampleRows });
-  const safeName = entity === 'leads' ? 'nexuscrm-leads-import-sample' : 'nexuscrm-clients-import-sample';
+  const safeName = entity === 'leads' ? 'dealforge-leads-import-sample' : 'dealforge-clients-import-sample';
 
   if (format === 'csv') {
     const csv = XLSX.utils.sheet_to_csv(ws);

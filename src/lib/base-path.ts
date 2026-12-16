@@ -1,5 +1,5 @@
 /**
- * Deployment base path (e.g. "/nexuscrm"). Empty when served from the domain root.
+ * Deployment base path (e.g. "/dealforge-crm"). Empty when served from the domain root.
  * Set NEXT_PUBLIC_BASE_PATH at build time; Next.js inlines it into client bundles.
  */
 export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '');

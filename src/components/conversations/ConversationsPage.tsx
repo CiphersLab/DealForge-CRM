@@ -199,7 +199,7 @@ export const ConversationsPage: React.FC<{
                     className={`flex flex-col ${isClient ? 'items-start' : 'items-end'}`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1 px-1">
-                      <span>{isClient ? selectedClient?.name : isAI ? 'Nexus AI' : currentUser.name}</span>
+                      <span>{isClient ? selectedClient?.name : isAI ? 'DealForge AI' : currentUser.name}</span>
                       <span>·</span>
                       <span className="font-mono tabular-nums">
                         {new Date(msg.messageAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

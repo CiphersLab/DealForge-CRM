@@ -1,4 +1,4 @@
-// NexusCRM Prisma schema (MongoDB)
+// DealForge CRM Prisma schema (MongoDB)
 //
 // IDs are stored as strings (mapped to MongoDB `_id`) so the demo seed data and
 // stable slugs such as `stat-new` or `user-admin` can be preserved as-is.
@@ -836,12 +836,12 @@ model EmailLog {
 
 model InvoiceSettings {
   id                 String   @id @default("default") @map("_id")
-  companyName        String   @default("Nexus Digital Solutions")
+  companyName        String   @default("DealForge Digital Solutions")
   companyAddress     String   @default("London • New York • Singapore • Dubai")
-  companyEmail       String   @default("billing@nexuscrm.io")
+  companyEmail       String   @default("billing@dealforgecrm.io")
   companyPhone       String   @default("")
   taxId              String   @default("")
-  bankDetails        String   @default("Bank: First Global Bank\nAccount Name: Nexus Digital Solutions\nAccount No: 0000-0000-0000\nSWIFT: NEXUSGB2X")
+  bankDetails        String   @default("Bank: First Global Bank\nAccount Name: DealForge Digital Solutions\nAccount No: 0000-0000-0000\nSWIFT: DFGB2X")
   defaultCurrency    String   @default("USD")
   defaultTaxRate     Float    @default(0)
   defaultTerms       String   @default("Payment due within 15 days of invoice date.")

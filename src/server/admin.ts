@@ -103,7 +103,7 @@ export async function saveUser(user: CrmUser, data: Record<string, unknown>): Pr
           targetId,
           'USER_ROLE_CHANGED',
           'Your role was updated',
-          `Your NexusCRM role is now ${update.role}.`,
+          `Your DealForge CRM role is now ${update.role}.`,
           undefined,
           { entityType: 'USER', entityId: targetId, actionUrl: '/profile' }
         );

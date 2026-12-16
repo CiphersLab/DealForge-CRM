@@ -36,7 +36,7 @@ export const ProposalBuilderModal: React.FC<{
   const [selectedPkgId, setSelectedPkgId] = useState<string>(packages[1]?.id || packages[0]?.id || '');
   const [projectOverview, setProjectOverview] = useState(
     initialDraft?.projectOverview ||
-      `Nexus Systems is pleased to present this custom implementation proposal for ${client?.companyName}. This solution modernizes your digital infrastructure, enhances customer interactions, and provides high-reliability enterprise scalability.`
+      `DealForge is pleased to present this custom implementation proposal for ${client?.companyName}. This solution modernizes your digital infrastructure, enhances customer interactions, and provides high-reliability enterprise scalability.`
   );
 
   const [requirements, setRequirements] = useState<string[]>(

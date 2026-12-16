@@ -110,13 +110,13 @@ class AIServiceProvider {
       signoff = 'Warm regards,\nAhmed & The Project Team';
     } else if (countryTone === 'Direct' || countryCode === 'US') {
       greeting = `Hi ${clientName},`;
-      signoff = 'Best,\nNexus Sales Team';
+      signoff = 'Best,\nDealForge Sales Team';
     } else if (countryCode === 'JP') {
       greeting = `Dear Mr./Ms. ${client.name},`;
-      signoff = 'Sincerely with respect,\nNexus Client Solutions';
+      signoff = 'Sincerely with respect,\nDealForge Client Solutions';
     } else if (countryCode === 'AE' || countryTone === 'Formal') {
       greeting = `Dear ${client.name}, greetings.`;
-      signoff = 'With highest esteem,\nNexus Strategic Accounts';
+      signoff = 'With highest esteem,\nDealForge Strategic Accounts';
     }
 
     let body = '';
@@ -291,7 +291,7 @@ class AIServiceProvider {
 
     return {
       title: `${client.companyName} - ${service?.name || 'Digital Solution'} Implementation Proposal`,
-      projectOverview: `Nexus Systems is pleased to submit this comprehensive proposal to ${client.companyName}. Our goal is to architect, develop, and deploy a state-of-the-art ${service?.name || 'web platform'} designed to elevate user engagement, eliminate operational bottlenecks, and support robust enterprise growth.`,
+      projectOverview: `DealForge is pleased to submit this comprehensive proposal to ${client.companyName}. Our goal is to architect, develop, and deploy a state-of-the-art ${service?.name || 'web platform'} designed to elevate user engagement, eliminate operational bottlenecks, and support robust enterprise growth.`,
       requirements: [
         `Architectural discovery and database schema modeling for ${client.companyName}`,
         'High-converting responsive UI/UX system optimized for desktop and mobile',

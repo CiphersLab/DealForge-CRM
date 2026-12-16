@@ -27,11 +27,11 @@ export const pdfService = {
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18);
     doc.setFont('helvetica', 'bold');
-    doc.text('NEXUS CRM & DIGITAL SOLUTIONS', margin, 18);
+    doc.text('DEALFORGE DIGITAL SOLUTIONS', margin, 18);
 
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
-    doc.text('Global Enterprise Sales & Technical Consulting | hello@nexuscrm.io', margin, 25);
+    doc.text('Global Enterprise Sales & Technical Consulting | hello@dealforgecrm.io', margin, 25);
 
     y = 44;
 
@@ -165,7 +165,7 @@ export const pdfService = {
     doc.line(margin, y + 10, margin + 60, y + 10);
     doc.line(pageWidth - margin - 60, y + 10, pageWidth - margin, y + 10);
 
-    doc.text('Authorized Nexus Signature', margin, y + 15);
+    doc.text('Authorized DealForge Signature', margin, y + 15);
     doc.text(`Client Acceptance (${client.companyName})`, pageWidth - margin - 60, y + 15);
 
     return doc;
