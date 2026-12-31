@@ -26,13 +26,14 @@ import {
   Mail,
   Globe,
   Calendar,
+  Trash2,
 } from 'lucide-react';
 
 export const LeadDetailPage: React.FC<{
   leadId: string;
   onBack: () => void;
 }> = ({ leadId, onBack }) => {
-  const { leads, clients, countries, services, proposals, packages, followUps, channelSources, can } = useCRM();
+  const { leads, clients, countries, services, proposals, packages, followUps, channelSources, can, deleteProposal } = useCRM();
   const channelName = (id: string) => channelSources.find((c) => c.id === id)?.name || 'Follow-up';
 
   const [activeTab, setActiveTab] = useState<'timeline' | 'copilot' | 'proposals' | 'profile'>('timeline');
@@ -75,6 +76,12 @@ export const LeadDetailPage: React.FC<{
   const handleDownloadPDF = (p: Proposal) => {
     const pkg = packages.find((pk) => pk.id === p.packageId);
     pdfService.downloadProposalPDF(p, client, lead, pkg);
+  };
+
+  const handleDeleteProposal = async (p: Proposal) => {
+    if (!window.confirm(`Delete proposal ${p.proposalNumber}? This cannot be undone.`)) return;
+    await deleteProposal(p.id);
+    if (selectedProposalToView?.id === p.id) setSelectedProposalToView(null);
   };
 
   return (
@@ -347,6 +354,16 @@ export const LeadDetailPage: React.FC<{
                         <Download className="w-3.5 h-3.5" />
                         <span>PDF</span>
                       </button>
+
+                      {can('proposals:delete') && (
+                        <button
+                          onClick={() => handleDeleteProposal(p)}
+                          className="px-2.5 py-1 rounded-md text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                          title="Delete proposal"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -378,6 +395,7 @@ export const LeadDetailPage: React.FC<{
 
       {/* Proposal Builder Modal */}
       <ProposalBuilderModal
+        key={`${lead.id}-${proposalBuilderOpen}`}
         isOpen={proposalBuilderOpen}
         onClose={() => setProposalBuilderOpen(false)}
         leadId={lead.id}

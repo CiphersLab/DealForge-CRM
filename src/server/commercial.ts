@@ -271,3 +271,26 @@ export async function updateProposalStatus(
 
   return toClient<Proposal>(updated);
 }
+
+export async function deleteProposal(user: CrmUser, proposalId: string): Promise<void> {
+  if (!hasPermission(user.role, 'proposals:delete')) {
+    throw new ApiError(403, 'Your role cannot delete proposals.');
+  }
+  const proposal = await prisma.proposal.findUnique({ where: { id: proposalId } });
+  if (!proposal) throw new ApiError(404, 'Proposal not found.');
+  await assertLeadAccess(user, proposal.leadId);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.invoice.updateMany({ where: { proposalId }, data: { proposalId: null } });
+    await tx.billingPlan.updateMany({ where: { proposalId }, data: { proposalId: null } });
+    await tx.proposal.delete({ where: { id: proposalId } });
+    await addActivity(
+      tx,
+      proposal.leadId,
+      user.id,
+      'NOTE',
+      `Deleted proposal ${proposal.proposalNumber} (${proposal.title})`
+    );
+    await recordAudit(tx, user, 'DELETE_PROPOSAL', 'PROPOSAL', proposalId, proposal.proposalNumber);
+  });
+}

@@ -376,8 +376,8 @@ export const ReportsPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {services.map((srv) => {
-              const count = reportLeads.filter((l) => l.serviceId === srv.id).length;
-              const totalVal = reportLeads
+              const count = openLeads.filter((l) => l.serviceId === srv.id).length;
+              const totalVal = openLeads
                 .filter((l) => l.serviceId === srv.id)
                 .reduce((acc, l) => acc + (l.expectedValue || 0), 0);
 

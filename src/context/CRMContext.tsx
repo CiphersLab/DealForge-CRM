@@ -135,6 +135,7 @@ interface CRMContextType {
   deletePackage: (pkgId: string) => Promise<void>;
   createProposal: (proposalData: Partial<Proposal>) => Promise<Proposal | null>;
   updateProposalStatus: (proposalId: string, status: ProposalStatus) => Promise<void>;
+  deleteProposal: (proposalId: string) => Promise<void>;
 
   // Settings & Configuration CRUD
   saveUser: (user: Partial<User>) => Promise<void>;
@@ -522,6 +523,10 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
     await mutate(`/api/proposals/${proposalId}/status`, 'PATCH', { status });
   };
 
+  const deleteProposal = async (proposalId: string) => {
+    await mutate(`/api/proposals/${proposalId}`, 'DELETE');
+  };
+
   const saveUser = async (userData: Partial<User>) => {
     if (userData.id) {
       await mutate(`/api/users/${userData.id}`, 'PATCH', userData);
@@ -769,6 +774,7 @@ export const CRMProvider: React.FC<{ children: ReactNode; initialUser: User }> =
         deletePackage,
         createProposal,
         updateProposalStatus,
+        deleteProposal,
         saveUser,
         updateUserStatus,
         saveService,

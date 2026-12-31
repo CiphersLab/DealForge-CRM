@@ -5,6 +5,7 @@ import { useCRM } from '../../context/CRMContext';
 import { Modal } from '../common/Modal';
 import { Proposal, Package } from '../../types/crm';
 import { pdfService } from '../../services/pdfService';
+import { aiService } from '../../services/aiService';
 import {
   FileText,
   Sparkles,
@@ -17,6 +18,7 @@ import {
   Calendar,
   DollarSign,
   ShieldCheck,
+  RefreshCw,
 } from 'lucide-react';
 
 export const ProposalBuilderModal: React.FC<{
@@ -25,7 +27,19 @@ export const ProposalBuilderModal: React.FC<{
   leadId: string;
   initialDraft?: Partial<Proposal>;
 }> = ({ isOpen, onClose, leadId, initialDraft }) => {
-  const { leads, clients, packages, createProposal, currentUser } = useCRM();
+  const {
+    leads,
+    clients,
+    countries,
+    services,
+    messages,
+    meetings,
+    packages,
+    aiSettings,
+    createProposal,
+    can,
+    currentUser,
+  } = useCRM();
 
   const lead = leads.find((l) => l.id === leadId);
   const client = clients.find((c) => c.id === lead?.clientId);
@@ -33,7 +47,9 @@ export const ProposalBuilderModal: React.FC<{
   const [title, setTitle] = useState(
     initialDraft?.title || `${client?.companyName || 'Client'} - Digital Solution & Implementation Proposal`
   );
-  const [selectedPkgId, setSelectedPkgId] = useState<string>(packages[1]?.id || packages[0]?.id || '');
+  const [selectedPkgId, setSelectedPkgId] = useState<string>(
+    initialDraft?.packageId || packages[1]?.id || packages[0]?.id || ''
+  );
   const [projectOverview, setProjectOverview] = useState(
     initialDraft?.projectOverview ||
       `DealForge is pleased to present this custom implementation proposal for ${client?.companyName}. This solution modernizes your digital infrastructure, enhances customer interactions, and provides high-reliability enterprise scalability.`
@@ -69,17 +85,81 @@ export const ProposalBuilderModal: React.FC<{
 
   // Pricing State
   const activePkg = packages.find((p) => p.id === selectedPkgId) || packages[0];
-  const [subtotal, setSubtotal] = useState(activePkg?.price || lead?.expectedValue || 8500);
-  const [discount, setDiscount] = useState(500);
+  const [subtotal, setSubtotal] = useState(initialDraft?.subtotal ?? activePkg?.price ?? lead?.expectedValue ?? 8500);
+  const [discount, setDiscount] = useState(initialDraft?.discount ?? 500);
   const [taxRate, setTaxRate] = useState(0.1); // 10%
   const [validUntil, setValidUntil] = useState(
     new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
   );
   const [terms, setTerms] = useState(
-    activePkg?.terms || '40% initial deposit upon kickoff, 30% on beta milestone, 30% upon production deployment.'
+    initialDraft?.terms ||
+      activePkg?.terms ||
+      '40% initial deposit upon kickoff, 30% on beta milestone, 30% upon production deployment.'
   );
 
+  // AI generation state
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const canUseAI = can('ai:use') && aiSettings.enableProposals;
+
   if (!isOpen || !lead || !client) return null;
+
+  const handleGenerateWithAI = async () => {
+    setAiLoading(true);
+    setAiError(null);
+    setAiNotice(null);
+    try {
+      const country = countries.find((c) => c.id === client.countryId);
+      const service = services.find((s) => s.id === lead.serviceId);
+      const draft = await aiService.generateProposal(
+        {
+          lead,
+          client,
+          country,
+          service,
+          messages: messages.filter((m) => m.leadId === lead.id),
+          meetings: meetings.filter((m) => m.leadId === lead.id),
+          packages,
+        },
+        selectedPkgId
+      );
+
+      const matchedPkg = packages.find((p) => p.id === draft.recommendedPackageId);
+      if (matchedPkg && matchedPkg.id !== selectedPkgId) {
+        setSelectedPkgId(matchedPkg.id);
+      }
+
+      setTitle(draft.title);
+      setProjectOverview(draft.projectOverview);
+      setRequirements(draft.requirements);
+      setScope(draft.scope);
+      setDeliverables(
+        draft.deliverables.some((d) => /timeline|delivery|days?/i.test(d))
+          ? draft.deliverables
+          : [...draft.deliverables, `Delivery timeline: ${draft.timeline}`]
+      );
+
+      const newSubtotal = draft.subtotal;
+      const newDiscount = draft.discount;
+      const base = newSubtotal - newDiscount;
+      setSubtotal(newSubtotal);
+      setDiscount(newDiscount);
+      if (base > 0 && draft.tax >= 0) {
+        setTaxRate(draft.tax / base);
+      }
+      setTerms(draft.terms);
+      setAiNotice(
+        draft.isMock
+          ? 'Draft generated from the built-in template because AI is unavailable. Review and edit before saving.'
+          : 'AI draft generated from the lead context. Review and edit before saving.'
+      );
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : 'AI generation failed. Please try again.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const handleSelectPackage = (pkg: Package) => {
     setSelectedPkgId(pkg.id);
@@ -128,6 +208,44 @@ export const ProposalBuilderModal: React.FC<{
       maxWidth="4xl"
     >
       <div className="space-y-6">
+        {/* AI Generation Toolbar */}
+        {canUseAI && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 bg-indigo-50/60 border border-indigo-200/70 rounded-xl">
+            <div className="text-xs text-indigo-900">
+              <p className="font-semibold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                <span>AI Proposal Draft</span>
+              </p>
+              <p className="text-[11px] text-indigo-700/80 mt-0.5">
+                Generate scope, deliverables, and pricing from this lead&apos;s details, messages, and selected package.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleGenerateWithAI}
+              disabled={aiLoading}
+              className="px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              {aiLoading ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5" />
+              )}
+              <span>{aiLoading ? 'Generating…' : 'Generate with AI'}</span>
+            </button>
+          </div>
+        )}
+        {aiNotice && (
+          <p className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/70 rounded-lg px-3 py-2">
+            {aiNotice}
+          </p>
+        )}
+        {aiError && (
+          <p className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200/70 rounded-lg px-3 py-2">
+            {aiError}
+          </p>
+        )}
+
         {/* Project Title & Overview */}
         <div className="space-y-3">
           <div>

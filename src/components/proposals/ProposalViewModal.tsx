@@ -4,7 +4,7 @@ import React from 'react';
 import { Proposal, Client, Lead, Package } from '../../types/crm';
 import { Modal } from '../common/Modal';
 import { pdfService } from '../../services/pdfService';
-import { Download, Printer, CheckCircle2, ShieldCheck, Clock, FileText } from 'lucide-react';
+import { Download, Printer, CheckCircle2, ShieldCheck, Clock, FileText, Trash2 } from 'lucide-react';
 import { useCRM } from '../../context/CRMContext';
 
 export const ProposalViewModal: React.FC<{
@@ -12,7 +12,7 @@ export const ProposalViewModal: React.FC<{
   onClose: () => void;
   proposal: Proposal | null;
 }> = ({ isOpen, onClose, proposal }) => {
-  const { clients, leads, packages, updateProposalStatus, can } = useCRM();
+  const { clients, leads, packages, updateProposalStatus, deleteProposal, can } = useCRM();
 
   if (!isOpen || !proposal) return null;
 
@@ -28,6 +28,12 @@ export const ProposalViewModal: React.FC<{
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete proposal ${proposal.proposalNumber}? This cannot be undone.`)) return;
+    await deleteProposal(proposal.id);
+    onClose();
   };
 
   return (
@@ -73,6 +79,16 @@ export const ProposalViewModal: React.FC<{
               <Download className="w-3.5 h-3.5" />
               <span>Download Signed PDF</span>
             </button>
+            {can('proposals:delete') && (
+              <button
+                onClick={handleDelete}
+                className="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 flex items-center gap-1.5 cursor-pointer"
+                title="Delete proposal"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            )}
           </div>
         </div>
 

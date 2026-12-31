@@ -41,7 +41,7 @@ export const AdminDashboard: React.FC<{
   const rejectedLeads = leads.filter(isLostLead).length;
 
   const totalPipelineValue = leads
-    .filter((l) => !isLostLead(l))
+    .filter(isOpenLead)
     .reduce((sum, l) => sum + (l.expectedValue || 0), 0);
 
   const confirmedRevenue = leads

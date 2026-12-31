@@ -17,6 +17,7 @@ export type Permission =
   | 'proposals:view'
   | 'proposals:create'
   | 'proposals:update_status'
+  | 'proposals:delete'
   | 'packages:view'
   | 'packages:manage'
   | 'reports:view'
@@ -63,6 +64,7 @@ const SALES_PERMISSIONS: Permission[] = [
   'proposals:view',
   'proposals:create',
   'proposals:update_status',
+  'proposals:delete',
   'packages:view',
   'billing:view',
   'invoices:view',
@@ -85,6 +87,7 @@ const MANAGER_PERMISSIONS: Permission[] = [
   'proposals:view',
   'proposals:create',
   'proposals:update_status',
+  'proposals:delete',
   'packages:view',
   'reports:view',
   'billing:view',
@@ -137,6 +140,7 @@ const ALL_PERMISSIONS: Permission[] = [
   'proposals:view',
   'proposals:create',
   'proposals:update_status',
+  'proposals:delete',
   'packages:view',
   'packages:manage',
   'reports:view',

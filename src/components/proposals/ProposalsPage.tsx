@@ -14,14 +14,16 @@ import {
   Eye,
   ArrowRight,
   Receipt,
+  Trash2,
 } from 'lucide-react';
 
 export const ProposalsPage: React.FC<{
   onSelectLead: (leadId: string) => void;
 }> = ({ onSelectLead }) => {
   const router = useRouter();
-  const { proposals, leads, clients, packages, currentUser, can, createInvoice } = useCRM();
+  const { proposals, leads, clients, packages, currentUser, can, createInvoice, deleteProposal } = useCRM();
   const [invoiceBusyId, setInvoiceBusyId] = useState<string | null>(null);
+  const [builderLeadId, setBuilderLeadId] = useState<string>(leads[0]?.id || '');
 
   const handleCreateInvoice = async (p: Proposal) => {
     setInvoiceBusyId(p.id);
@@ -33,6 +35,12 @@ export const ProposalsPage: React.FC<{
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedProposalForView, setSelectedProposalForView] = useState<Proposal | null>(null);
   const [builderOpen, setBuilderOpen] = useState(false);
+
+  const handleDeleteProposal = async (p: Proposal) => {
+    if (!window.confirm(`Delete proposal ${p.proposalNumber}? This cannot be undone.`)) return;
+    await deleteProposal(p.id);
+    if (selectedProposalForView?.id === p.id) setSelectedProposalForView(null);
+  };
 
   const filteredProposals = proposals.filter((p) => {
     if (statusFilter !== 'ALL' && p.status !== statusFilter) return false;
@@ -75,13 +83,31 @@ export const ProposalsPage: React.FC<{
         </div>
 
         {can('proposals:create') && (
-          <button
-            onClick={() => setBuilderOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors cursor-pointer self-start sm:self-auto"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Proposal</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <select
+              value={builderLeadId}
+              onChange={(e) => setBuilderLeadId(e.target.value)}
+              className="text-xs font-medium rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-700 max-w-[220px]"
+              title="Lead for the new proposal"
+            >
+              {leads.map((l) => {
+                const c = clients.find((cl) => cl.id === l.clientId);
+                return (
+                  <option key={l.id} value={l.id}>
+                    {l.leadNumber} — {c?.companyName || l.title}
+                  </option>
+                );
+              })}
+            </select>
+            <button
+              onClick={() => setBuilderOpen(true)}
+              disabled={!builderLeadId}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Proposal</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -207,6 +233,16 @@ export const ProposalsPage: React.FC<{
                               <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                           )}
+
+                          {can('proposals:delete') && (
+                            <button
+                              onClick={() => handleDeleteProposal(p)}
+                              className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                              title="Delete proposal"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -220,9 +256,10 @@ export const ProposalsPage: React.FC<{
 
       {/* Builder Modal */}
       <ProposalBuilderModal
+        key={`${builderLeadId}-${builderOpen}`}
         isOpen={builderOpen}
         onClose={() => setBuilderOpen(false)}
-        leadId={leads[0]?.id || 'lead-1024'}
+        leadId={builderLeadId}
       />
 
       {/* View Modal */}

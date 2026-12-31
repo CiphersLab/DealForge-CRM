@@ -312,13 +312,13 @@ class AIServiceProvider {
         `${selectedPkg ? selectedPkg.deliveryDays : 30}-day delivery schedule with sprint reviews`,
         'Comprehensive user documentation and recorded admin training sessions',
       ],
-      recommendedPackageId: selectedPkg.id,
+      recommendedPackageId: selectedPkg?.id || packageId || '',
       subtotal,
       discount,
       tax,
       total,
-      timeline: `${selectedPkg.deliveryDays} Days from Kickoff`,
-      terms: selectedPkg.terms || '50% deposit upon contract execution, 50% upon final production sign-off.',
+      timeline: `${selectedPkg?.deliveryDays || 30} Days from Kickoff`,
+      terms: selectedPkg?.terms || '50% deposit upon contract execution, 50% upon final production sign-off.',
       isMock: true,
     };
   }
